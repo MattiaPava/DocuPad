@@ -18,6 +18,12 @@ namespace DocuPad
             builder.Services.AddMauiBlazorWebView();
             builder.Services.AddSharedUIComponents();
 
+            // Register shared services
+            builder.Services.AddScoped<ILoggerService, ConsoleLoggerService>();
+
+            // Register Notes feature
+            builder.Services.AddNotesFeature();
+
 #if DEBUG
                 builder.Services.AddBlazorWebViewDeveloperTools();
                 builder.Logging.AddDebug();
