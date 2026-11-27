@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using SharedUI.Extensions;
+using Shared.Infrastructure.Persistence;
 
 namespace DocuPad
 {
@@ -21,7 +22,10 @@ namespace DocuPad
             // Register shared services
             builder.Services.AddScoped<ILoggerService, ConsoleLoggerService>();
 
-            // Register Notes feature
+            // Register local database services (SQLite initialization)
+            builder.Services.AddLocalDatabaseServices();
+
+            // Register Notes feature (includes LocalDbContext configuration)
             builder.Services.AddNotesFeature();
 
 #if DEBUG

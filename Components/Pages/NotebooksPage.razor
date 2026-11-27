@@ -2,103 +2,70 @@
 @using Features.Notes.Services
 @using Features.Notes.Managers
 @using Features.Notes.Models
-@using Microsoft.Maui.Controls
 @inject INoteService NoteService
 @inject NoteManager NoteManager
 
-<PageLayout Title="Blocconote" NavigationBar="SlideAppBar">
-    <ContentArea>
-        <div style="padding: 20px;">
-            <h2>I Miei Blocconote</h2>
+<div style="padding: 20px;">
+    <h1>I Miei Blocconote</h1>
 
-            <!-- Form per creare nuovo blocconote -->
-            <Card>
-                <div style="padding: 15px;">
-                    <h3>Crea Nuovo Blocconote</h3>
+    @if (isLoading)
+    {
+        <p>Caricamento...</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <p style="color: red;">Errore: @errorMessage</p>
+    }
+    else
+    {
+        <div style="margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 4px;">
+            <h3>Crea Nuovo Blocconote</h3>
+            <input type="text" placeholder="Nome blocconote..." @bind="newNotebookName" style="width: 100%; padding: 8px; margin: 10px 0;"/>
+            <input type="text" placeholder="Descrizione (opzionale)..." @bind="newNotebookDescription" style="width: 100%; padding: 8px; margin: 10px 0;"/>
+            <button @onclick="CreateNotebook" style="padding: 10px 20px; background: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 10px;">
+                Crea Blocconote
+            </button>
+            <button @onclick="ResetForm" style="padding: 10px 20px; background: #757575; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                Annulla
+            </button>
+        </div>
 
-                    <TextInput @bind-Value="@newNotebookName" 
-                               Placeholder="Nome blocconote..." />
+        @if (successMessage != null)
+        {
+            <p style="color: green; background: #e8f5e9; padding: 10px; border-radius: 4px;">@successMessage</p>
+        }
 
-                    <TextInput @bind-Value="@newNotebookDescription" 
-                               Placeholder="Descrizione (opzionale)..." />
-
-                    <div style="margin-top: 10px; display: flex; gap: 10px;">
-                        <BaseButton OnClick="@CreateNotebook" 
-                                   Text="Crea Blocconote" 
-                                   Style="primary" />
-                        <BaseButton OnClick="@ResetForm" 
-                                   Text="Annulla" 
-                                   Style="secondary" />
-                    </div>
-                </div>
-            </Card>
-
-            <!-- Lista blocconote -->
-            <div style="margin-top: 30px;">
-                <h3>Blocconote Disponibili</h3>
-
-                @if (isLoading)
+        <h3>Blocconote Disponibili</h3>
+        @if (notebooks != null && notebooks.Any())
+        {
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
+                @foreach (var notebook in notebooks)
                 {
-                    <Spinner />
-                }
-                else if (!string.IsNullOrEmpty(errorMessage))
-                {
-                    <div style="background: #ffebee; color: #c62828; padding: 15px; border-radius: 4px; margin-bottom: 15px;">
-                        @errorMessage
-                    </div>
-                }
-                else if (notebooks != null && notebooks.Any())
-                {
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; margin-top: 15px;">
-                        @foreach (var notebook in notebooks)
+                    <div style="border: 1px solid #ddd; padding: 15px; border-radius: 4px;">
+                        <h4>@notebook.Name</h4>
+                        @if (!string.IsNullOrEmpty(notebook.Description))
                         {
-                            <Card>
-                                <div style="padding: 15px;">
-                                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
-                                        <div style="width: 12px; height: 12px; border-radius: 50%; background-color: @(notebook.Color ?? "#2196F3"); margin-right: 10px;"></div>
-                                        <h4 style="margin: 0;">@notebook.Name</h4>
-                                    </div>
-
-                                    @if (!string.IsNullOrEmpty(notebook.Description))
-                                    {
-                                        <p style="color: #666; font-size: 0.9em; margin: 8px 0;">@notebook.Description</p>
-                                    }
-
-                                    <p style="color: #999; font-size: 0.85em; margin: 8px 0;">
-                                        @notebook.NoteCount note
-                                    </p>
-
-                                    <div style="display: flex; gap: 8px; margin-top: 12px;">
-                                        <BaseButton OnClick="@(() => NavigateToNotes(notebook.Id))" 
-                                                   Text="Visualizza" 
-                                                   Style="primary" />
-                                        <BaseButton OnClick="@(() => DeleteNotebook(notebook.Id))" 
-                                                   Text="Elimina" 
-                                                   Style="danger" />
-                                    </div>
-                                </div>
-                            </Card>
+                            <p style="color: #666; font-size: 0.9em;">@notebook.Description</p>
                         }
+                        <p style="color: #999;">@notebook.NoteCount note(s)</p>
+                        <div style="display: flex; gap: 10px;">
+                            <a href="/notebooks/@notebook.Id/notes" style="padding: 8px 12px; background: #2196F3; color: white; text-decoration: none; border-radius: 4px; cursor: pointer;">
+                                Visualizza
+                            </a>
+                            <button @onclick="@(() => DeleteNotebook(notebook.Id))" style="padding: 8px 12px; background: #f44336; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                                Elimina
+                            </button>
+                        </div>
                     </div>
-                }
-                else
-                {
-                    <p style="color: #999; padding: 20px; text-align: center;">
-                        Nessun blocconote trovato. Creane uno per iniziare!
-                    </p>
                 }
             </div>
-
-            <!-- Messaggio di successo -->
-            @if (!string.IsNullOrEmpty(successMessage))
-            {
-                <div style="background: #e8f5e9; color: #2e7d32; padding: 15px; border-radius: 4px; margin-top: 15px;">
-                    @successMessage
-                </div>
-            }
-        </div>
-    </ContentArea>
-</PageLayout>
+        }
+        else
+        {
+            <p style="color: #999;">Nessun blocconote trovato. Creane uno per iniziare!</p>
+        }
+    }
+</div>
 
 @code {
     private List<Notebook> notebooks = new();
@@ -111,7 +78,14 @@
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadNotebooks();
+        try
+        {
+            await LoadNotebooks();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Errore durante l'inizializzazione: {ex.Message}";
+        }
     }
 
     private async Task LoadNotebooks()
@@ -190,11 +164,6 @@
         {
             isLoading = false;
         }
-    }
-
-    private void NavigateToNotes(Guid notebookId)
-    {
-        // La navigazione avverrà tramite link nel pulsante
     }
 
     private void ResetForm()

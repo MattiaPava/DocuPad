@@ -8,114 +8,90 @@
 @inject NoteManager NoteManager
 @inject NavigationManager NavigationManager
 
-<PageLayout Title="@pageTitle" NavigationBar="SlideAppBar">
-    <ContentArea>
-        <div style="padding: 20px;">
-            <div style="margin-bottom: 20px;">
-                <BaseButton OnClick="@GoBack" Text="? Indietro" Style="secondary" />
-            </div>
+<div style="padding: 20px;">
+    <div style="margin-bottom: 20px;">
+        <button @onclick="GoBack" style="padding: 10px 20px; background: #757575; color: white; border: none; border-radius: 4px; cursor: pointer;">
+            ? Indietro
+        </button>
+    </div>
 
-            <h2>Note in: @currentNotebook?.Name</h2>
+    <h1>Note in: @currentNotebook?.Name</h1>
 
-            <!-- Form per creare nuova nota -->
-            <Card>
-                <div style="padding: 15px;">
-                    <h3>Crea Nuova Nota</h3>
-
-                    <TextInput @bind-Value="@newNoteTitle" 
-                               Placeholder="Titolo nota..." />
-
-                    <TextArea @bind-Value="@newNoteContent" 
-                              Placeholder="Contenuto nota..." 
-                              Rows="5" />
-
-                    <div style="margin-top: 10px; display: flex; gap: 10px;">
-                        <BaseButton OnClick="@CreateNote" 
-                                   Text="Crea Nota" 
-                                   Style="primary" />
-                        <BaseButton OnClick="@ResetNoteForm" 
-                                   Text="Annulla" 
-                                   Style="secondary" />
-                    </div>
-                </div>
-            </Card>
-
-            <!-- Lista note -->
-            <div style="margin-top: 30px;">
-                <h3>Note nel Blocconote</h3>
-
-                @if (isLoading)
-                {
-                    <Spinner />
-                }
-                else if (!string.IsNullOrEmpty(errorMessage))
-                {
-                    <div style="background: #ffebee; color: #c62828; padding: 15px; border-radius: 4px; margin-bottom: 15px;">
-                        @errorMessage
-                    </div>
-                }
-                else if (notes != null && notes.Any())
-                {
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; margin-top: 15px;">
-                        @foreach (var note in notes.OrderByDescending(n => n.ModifiedAt ?? n.CreatedAt))
-                        {
-                            <Card>
-                                <div style="padding: 15px; position: relative;">
-                                    @if (note.IsPinned)
-                                    {
-                                        <div style="position: absolute; top: 10px; right: 10px; color: #FF9800; font-size: 1.2em;">??</div>
-                                    }
-
-                                    <h4 style="margin: 0 0 10px 0;">@note.Title</h4>
-
-                                    <p style="color: #666; font-size: 0.9em; margin: 8px 0; line-height: 1.4; max-height: 60px; overflow: hidden; text-overflow: ellipsis;">
-                                        @(note.Content.Length > 100 ? note.Content.Substring(0, 100) + "..." : note.Content)
-                                    </p>
-
-                                    <div style="display: flex; gap: 5px; margin: 8px 0; flex-wrap: wrap;">
-                                        <span style="font-size: 0.75em; background: #E3F2FD; color: #1976D2; padding: 3px 8px; border-radius: 12px;">
-                                            @note.Priority
-                                        </span>
-                                        <span style="font-size: 0.75em; background: #F3E5F5; color: #7B1FA2; padding: 3px 8px; border-radius: 12px;">
-                                            @note.Category
-                                        </span>
-                                    </div>
-
-                                    <p style="color: #999; font-size: 0.8em; margin: 8px 0;">
-                                        @((note.ModifiedAt ?? note.CreatedAt).ToString("dd/MM/yyyy HH:mm"))
-                                    </p>
-
-                                    <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
-                                        <BaseButton OnClick="@(() => TogglePinNote(note.Id))" 
-                                                   Text="@(note.IsPinned ? "Sblocca" : "Blocca")" 
-                                                   Style="small" />
-                                        <BaseButton OnClick="@(() => DeleteNote(note.Id))" 
-                                                   Text="Elimina" 
-                                                   Style="danger" />
-                                    </div>
-                                </div>
-                            </Card>
-                        }
-                    </div>
-                }
-                else
-                {
-                    <p style="color: #999; padding: 20px; text-align: center;">
-                        Nessuna nota in questo blocconote. Creane una!
-                    </p>
-                }
-            </div>
-
-            <!-- Messaggi di successo -->
-            @if (!string.IsNullOrEmpty(successMessage))
-            {
-                <div style="background: #e8f5e9; color: #2e7d32; padding: 15px; border-radius: 4px; margin-top: 15px;">
-                    @successMessage
-                </div>
-            }
+    @if (isLoading)
+    {
+        <p>Caricamento...</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <p style="color: red;">Errore: @errorMessage</p>
+    }
+    else
+    {
+        <div style="margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 4px;">
+            <h3>Crea Nuova Nota</h3>
+            <input type="text" placeholder="Titolo nota..." @bind="newNoteTitle" style="width: 100%; padding: 8px; margin: 10px 0;"/>
+            <textarea placeholder="Contenuto nota..." @bind="newNoteContent" style="width: 100%; padding: 8px; margin: 10px 0; min-height: 100px;"></textarea>
+            <button @onclick="CreateNote" style="padding: 10px 20px; background: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 10px;">
+                Crea Nota
+            </button>
+            <button @onclick="ResetNoteForm" style="padding: 10px 20px; background: #757575; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                Annulla
+            </button>
         </div>
-    </ContentArea>
-</PageLayout>
+
+        @if (successMessage != null)
+        {
+            <p style="color: green; background: #e8f5e9; padding: 10px; border-radius: 4px;">@successMessage</p>
+        }
+
+        <h3>Note nel Blocconote</h3>
+        @if (notes != null && notes.Any())
+        {
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px;">
+                @foreach (var note in notes.OrderByDescending(n => n.ModifiedAt ?? n.CreatedAt))
+                {
+                    <div style="border: 1px solid #ddd; padding: 15px; border-radius: 4px; position: relative;">
+                        @if (note.IsPinned)
+                        {
+                            <span style="position: absolute; top: 10px; right: 10px; font-size: 1.2em;">??</span>
+                        }
+
+                        <h4>@note.Title</h4>
+                        <p style="color: #666; font-size: 0.9em; max-height: 60px; overflow: hidden;">
+                            @(note.Content.Length > 100 ? note.Content.Substring(0, 100) + "..." : note.Content)
+                        </p>
+
+                        <div style="display: flex; gap: 5px; margin: 8px 0;">
+                            <span style="font-size: 0.75em; background: #E3F2FD; color: #1976D2; padding: 3px 8px; border-radius: 12px;">
+                                @note.Priority
+                            </span>
+                            <span style="font-size: 0.75em; background: #F3E5F5; color: #7B1FA2; padding: 3px 8px; border-radius: 12px;">
+                                @note.Category
+                            </span>
+                        </div>
+
+                        <p style="color: #999; font-size: 0.8em;">
+                            @((note.ModifiedAt ?? note.CreatedAt).ToString("dd/MM/yyyy HH:mm"))
+                        </p>
+
+                        <div style="display: flex; gap: 8px;">
+                            <button @onclick="@(() => TogglePinNote(note.Id))" style="padding: 8px 12px; background: #FF9800; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                                @(note.IsPinned ? "Sblocca" : "Blocca")
+                            </button>
+                            <button @onclick="@(() => DeleteNote(note.Id))" style="padding: 8px 12px; background: #f44336; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                                Elimina
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p style="color: #999;">Nessuna nota in questo blocconote. Creane una!</p>
+        }
+    }
+</div>
 
 @code {
     [Parameter]
@@ -123,7 +99,6 @@
 
     private Notebook? currentNotebook;
     private List<Note> notes = new();
-    private string pageTitle = "Note";
     private string newNoteTitle = string.Empty;
     private string newNoteContent = string.Empty;
     private bool isLoading = false;
@@ -133,7 +108,14 @@
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadNotebookAndNotes();
+        try
+        {
+            await LoadNotebookAndNotes();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Errore durante l'inizializzazione: {ex.Message}";
+        }
     }
 
     private async Task LoadNotebookAndNotes()
@@ -149,8 +131,6 @@
                 errorMessage = "Blocconote non trovato";
                 return;
             }
-
-            pageTitle = $"Note - {currentNotebook.Name}";
 
             var notesList = await NoteService.GetNotesByNotebookAsync(NotebookId);
             notes = notesList.ToList();
