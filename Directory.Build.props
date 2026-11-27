@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <!-- Questo file viene caricato da tutti i progetti della soluzione -->
+
+  <!-- Per SharedUI: forza solo net9.0, non i target multipiattaforma -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'SharedUI'">
+    <!-- Ridefiniamo i TargetFrameworks per escludere MAUI platforms -->
+    <_TargetFrameworks>net9.0</_TargetFrameworks>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,9 @@
+{
+  "solution": {
+    "path": "DocuPad.sln",
+    "projects": [
+      "DocuPad.csproj",
+      "..\\SharedUI\\SharedUI.csproj"
+    ]
+  }
+}
