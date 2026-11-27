@@ -1,7 +1,9 @@
 ﻿@page "/"
+@inject NavigationManager NavigationManager
 
-<h1>Hello, world!</h1>
-
-<SharedCard Title="SharedUI">
-    Questo contenuto viene visualizzato tramite un componente Razor condiviso.
-</SharedCard>
+@code {
+    protected override void OnInitialized()
+    {
+        NavigationManager.NavigateTo("/notebooks");
+    }
+}
