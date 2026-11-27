@@ -1,6 +1,17 @@
-﻿<Router AppAssembly="@typeof(MauiProgram).Assembly">
+﻿@using System.Reflection
+
+<Router AppAssembly="@typeof(MauiProgram).Assembly" AdditionalAssemblies="@_additionalAssemblies">
     <Found Context="routeData">
         <RouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.MainLayout)" />
         <FocusOnNavigate RouteData="@routeData" Selector="h1" />
     </Found>
 </Router>
+
+@code {
+    private static readonly Assembly[] _additionalAssemblies = new[]
+    {
+        typeof(Features.Notes.Configuration.NotesServiceCollectionExtensions).Assembly,
+        typeof(SharedUI.Extensions.SharedUIExtensions).Assembly
+    };
+}
+
