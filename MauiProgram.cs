@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
+using SharedUI.Extensions;
 
 namespace DocuPad
 {
@@ -15,10 +16,11 @@ namespace DocuPad
                 });
 
             builder.Services.AddMauiBlazorWebView();
+            builder.Services.AddSharedUIComponents();
 
 #if DEBUG
-    		builder.Services.AddBlazorWebViewDeveloperTools();
-    		builder.Logging.AddDebug();
+                builder.Services.AddBlazorWebViewDeveloperTools();
+                builder.Logging.AddDebug();
 #endif
 
             return builder.Build();
