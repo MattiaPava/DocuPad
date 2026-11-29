@@ -2,53 +2,56 @@
 
 DocuPad è un'applicazione multipiattaforma sviluppata con .NET MAUI progettata per creare, organizzare e gestire note in modo semplice ed efficace, consentendo successivamente l'esportazione dei contenuti in formati documentali come Markdown e PDF.
 
-## Obiettivi del progetto
+## Mockup
 
-L'obiettivo di DocuPad è fornire uno strumento leggero e moderno per:
+<p align="center">
+  <img src="Mockup%20UI%20App%20Maui%20DocuPad.png" alt="DocuPad UI Mockup" width="1000">
+</p>
+
+DocuPad adotta un'interfaccia moderna, pulita e focalizzata sulla produttività, con un'esperienza coerente tra desktop e dispositivi mobili.
+
+## Obiettivi del progetto
 
 - Creare e modificare note strutturate
 - Organizzare informazioni e appunti personali
 - Gestire contenuti in formato Markdown
 - Generare documentazione esportabile in PDF
-- Separare l'interfaccia utente dalla logica di business tramite un'architettura modulare
+- Applicare una architettura modulare e scalabile
+- Costituire un progetto portfolio per sperimentare .NET MAUI e Blazor Hybrid
 
 ## Architettura
 
-La soluzione è organizzata in più progetti:
-
 ### DocuPad
 
-Applicazione principale .NET MAUI che contiene l'interfaccia utente e coordina le funzionalità dell'applicazione.
+Applicazione principale .NET MAUI contenente UI, navigazione e bootstrap dell'applicazione.
 
 ### DocuPad.Note
 
-Modulo dedicato alla gestione delle note, incluse creazione, modifica, salvataggio e organizzazione dei contenuti.
+Modulo dedicato alla gestione delle note.
 
 ### DocuPad.Print
 
-Modulo responsabile della generazione e dell'esportazione dei documenti nei formati supportati.
+Modulo dedicato all'esportazione e alla generazione documentale.
 
 ### DocuPad.Core
 
-Libreria condivisa contenente modelli, servizi e logica di business riutilizzabile dai vari moduli dell'applicazione.
+Libreria condivisa contenente modelli, servizi, contratti e logica di business.
 
-## Tecnologie utilizzate
+## Tecnologie
 
 - .NET MAUI
+- Blazor Hybrid
 - C#
-- MVVM
+- Dependency Injection
 - Markdown
 - PDF Generation
-- Dependency Injection
+- MVVM Pattern
 
 ## Stato del progetto
 
-🚧 Progetto in fase di sviluppo.
+🚧 Progetto attualmente in fase di sviluppo.
 
-Le funzionalità e l'architettura sono attualmente in evoluzione e potranno subire modifiche durante lo sviluppo.
-
-## Mockup
-
+L'architettura viene costruita progressivamente con l'obiettivo di mantenere separazione delle responsabilità, modularità e facilità di manutenzione.
 
 ## Roadmap
 
@@ -58,9 +61,14 @@ Le funzionalità e l'architettura sono attualmente in evoluzione e potranno subi
 - [ ] Organizzazione per categorie
 - [ ] Ricerca note
 - [ ] Backup e sincronizzazione
+- [ ] Tema chiaro/scuro
+- [ ] Ottimizzazione UI desktop e mobile
 
 ## Autore
 
 **Mattia Pavanello**
 
-Sviluppatore software con esperienza nell'automazione industriale e interesse crescente verso architetture software, sistemi distribuiti e Industrial IoT.
+Software Developer con esperienza nell'automazione industriale e in fase di specializzazione nello sviluppo software, nelle architetture applicative e nell'Industrial IoT.
+
+GitHub: https://github.com/MattiaPava
+LinkedIn: https://www.linkedin.com/in/mattiapavanello/
