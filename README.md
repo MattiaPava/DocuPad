@@ -71,4 +71,4 @@ L'architettura viene costruita progressivamente con l'obiettivo di mantenere sep
 Software Developer con esperienza nell'automazione industriale e in fase di specializzazione nello sviluppo software, nelle architetture applicative e nell'Industrial IoT.
 
 GitHub: https://github.com/MattiaPava
-LinkedIn: https://www.linkedin.com/in/mattiapavanello/
+LinkedIn: https://www.linkedin.com/in/mattiapavanello-edge-to-cloud
