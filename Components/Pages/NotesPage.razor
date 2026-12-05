@@ -3,6 +3,7 @@
 @using Features.Notes.Managers
 @using Features.Notes.Models
 @using Shared.Core.Enums
+@using Shared.Resources.Labels
 @inject INoteService NoteService
 @inject INotebookRepository NotebookRepository
 @inject NoteManager NoteManager
@@ -11,7 +12,7 @@
 <div style="padding: 20px;">
     <div style="margin-bottom: 20px;">
         <button @onclick="GoBack" style="padding: 10px 20px; background: #757575; color: white; border: none; border-radius: 4px; cursor: pointer;">
-            ? Indietro
+            ? @LabelsProvider.Common_Close
         </button>
     </div>
 
@@ -19,23 +20,23 @@
 
     @if (isLoading)
     {
-        <p>Caricamento...</p>
+        <p>@LabelsProvider.Common_Loading</p>
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <p style="color: red;">Errore: @errorMessage</p>
+        <p style="color: red;">@LabelsProvider.Common_Error: @errorMessage</p>
     }
     else
     {
         <div style="margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 4px;">
-            <h3>Crea Nuova Nota</h3>
-            <input type="text" placeholder="Titolo nota..." @bind="newNoteTitle" style="width: 100%; padding: 8px; margin: 10px 0;"/>
-            <textarea placeholder="Contenuto nota..." @bind="newNoteContent" style="width: 100%; padding: 8px; margin: 10px 0; min-height: 100px;"></textarea>
+            <h3>@LabelsProvider.Notes_CreateNew</h3>
+            <input type="text" placeholder="@LabelsProvider.Notes_TitlePlaceholder" @bind="newNoteTitle" style="width: 100%; padding: 8px; margin: 10px 0;"/>
+            <textarea placeholder="@LabelsProvider.Notes_ContentPlaceholder" @bind="newNoteContent" style="width: 100%; padding: 8px; margin: 10px 0; min-height: 100px;"></textarea>
             <button @onclick="CreateNote" style="padding: 10px 20px; background: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 10px;">
-                Crea Nota
+                @LabelsProvider.Common_Add
             </button>
             <button @onclick="ResetNoteForm" style="padding: 10px 20px; background: #757575; color: white; border: none; border-radius: 4px; cursor: pointer;">
-                Annulla
+                @LabelsProvider.Common_Cancel
             </button>
         </div>
 
@@ -44,7 +45,7 @@
             <p style="color: green; background: #e8f5e9; padding: 10px; border-radius: 4px;">@successMessage</p>
         }
 
-        <h3>Note nel Blocconote</h3>
+        <h3>@LabelsProvider.Notes_Title</h3>
         @if (notes != null && notes.Any())
         {
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px;">
@@ -63,10 +64,10 @@
 
                         <div style="display: flex; gap: 5px; margin: 8px 0;">
                             <span style="font-size: 0.75em; background: #E3F2FD; color: #1976D2; padding: 3px 8px; border-radius: 12px;">
-                                @note.Priority
+                                @LabelsProvider.GetNotePriorityLabel((NotePriority)note.Priority)
                             </span>
                             <span style="font-size: 0.75em; background: #F3E5F5; color: #7B1FA2; padding: 3px 8px; border-radius: 12px;">
-                                @note.Category
+                                @LabelsProvider.GetNoteCategoryLabel((NoteCategory)note.Category)
                             </span>
                         </div>
 
@@ -76,10 +77,10 @@
 
                         <div style="display: flex; gap: 8px;">
                             <button @onclick="@(() => TogglePinNote(note.Id))" style="padding: 8px 12px; background: #FF9800; color: white; border: none; border-radius: 4px; cursor: pointer;">
-                                @(note.IsPinned ? "Sblocca" : "Blocca")
+                                @(note.IsPinned ? LabelsProvider.Notes_Unpin : LabelsProvider.Notes_Pin)
                             </button>
                             <button @onclick="@(() => DeleteNote(note.Id))" style="padding: 8px 12px; background: #f44336; color: white; border: none; border-radius: 4px; cursor: pointer;">
-                                Elimina
+                                @LabelsProvider.Common_Delete
                             </button>
                         </div>
                     </div>
@@ -88,7 +89,7 @@
         }
         else
         {
-            <p style="color: #999;">Nessuna nota in questo blocconote. Creane una!</p>
+            <p style="color: #999;">@LabelsProvider.Notes_Empty</p>
         }
     }
 </div>

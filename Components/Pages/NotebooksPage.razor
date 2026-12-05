@@ -2,31 +2,32 @@
 @using Features.Notes.Services
 @using Features.Notes.Managers
 @using Features.Notes.Models
+@using Shared.Resources.Labels
 @inject INoteService NoteService
 @inject NoteManager NoteManager
 
 <div style="padding: 20px;">
-    <h1>I Miei Blocconote</h1>
+    <h1>@LabelsProvider.Notebooks_Title</h1>
 
     @if (isLoading)
     {
-        <p>Caricamento...</p>
+        <p>@LabelsProvider.Common_Loading</p>
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <p style="color: red;">Errore: @errorMessage</p>
+        <p style="color: red;">@LabelsProvider.Common_Error: @errorMessage</p>
     }
     else
     {
         <div style="margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 4px;">
-            <h3>Crea Nuovo Blocconote</h3>
-            <input type="text" placeholder="Nome blocconote..." @bind="newNotebookName" style="width: 100%; padding: 8px; margin: 10px 0;"/>
-            <input type="text" placeholder="Descrizione (opzionale)..." @bind="newNotebookDescription" style="width: 100%; padding: 8px; margin: 10px 0;"/>
+            <h3>@LabelsProvider.Notebooks_CreateNew</h3>
+            <input type="text" placeholder="@LabelsProvider.Notebooks_NamePlaceholder" @bind="newNotebookName" style="width: 100%; padding: 8px; margin: 10px 0;"/>
+            <input type="text" placeholder="@LabelsProvider.Notebooks_DescriptionPlaceholder" @bind="newNotebookDescription" style="width: 100%; padding: 8px; margin: 10px 0;"/>
             <button @onclick="CreateNotebook" style="padding: 10px 20px; background: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 10px;">
-                Crea Blocconote
+                @LabelsProvider.Common_Add
             </button>
             <button @onclick="ResetForm" style="padding: 10px 20px; background: #757575; color: white; border: none; border-radius: 4px; cursor: pointer;">
-                Annulla
+                @LabelsProvider.Common_Cancel
             </button>
         </div>
 
@@ -35,7 +36,7 @@
             <p style="color: green; background: #e8f5e9; padding: 10px; border-radius: 4px;">@successMessage</p>
         }
 
-        <h3>Blocconote Disponibili</h3>
+        <h3>@LabelsProvider.Notebooks_Title</h3>
         @if (notebooks != null && notebooks.Any())
         {
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
@@ -50,10 +51,10 @@
                         <p style="color: #999;">@notebook.NoteCount note(s)</p>
                         <div style="display: flex; gap: 10px;">
                             <a href="/notebooks/@notebook.Id/notes" style="padding: 8px 12px; background: #2196F3; color: white; text-decoration: none; border-radius: 4px; cursor: pointer;">
-                                Visualizza
+                                @LabelsProvider.Common_Edit
                             </a>
                             <button @onclick="@(() => DeleteNotebook(notebook.Id))" style="padding: 8px 12px; background: #f44336; color: white; border: none; border-radius: 4px; cursor: pointer;">
-                                Elimina
+                                @LabelsProvider.Common_Delete
                             </button>
                         </div>
                     </div>
@@ -62,7 +63,7 @@
         }
         else
         {
-            <p style="color: #999;">Nessun blocconote trovato. Creane uno per iniziare!</p>
+            <p style="color: #999;">@LabelsProvider.Notebooks_Empty</p>
         }
     }
 </div>
