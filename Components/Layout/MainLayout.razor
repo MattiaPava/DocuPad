@@ -1,3 +1,45 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@using Shared.Resources.Labels
+@inject NavigationManager NavigationManager
 
-@Body
+<div class="desktop-app-shell">
+    <aside class="desktop-sidebar @(isCollapsed ? "is-collapsed" : "")">
+        <div class="desktop-brand"><span class="brand-mark">&#9636;</span>@if (!isCollapsed) { <span>DocuPad</span> }</div>
+        <nav class="desktop-nav" aria-label="@LabelsProvider.Get("Nav_Main")">
+            <NavLink class="desktop-nav-item" href="/notebooks" Match="NavLinkMatch.All"><span class="nav-icon">&#9635;</span>@if (!isCollapsed) { <span>@LabelsProvider.Get("Nav_AllNotes")</span> }</NavLink>
+            <NavLink class="desktop-nav-item" href="/favorites"><span class="nav-icon">&#9734;</span>@if (!isCollapsed) { <span>@LabelsProvider.Get("Nav_Favorites")</span> }</NavLink>
+            <NavLink class="desktop-nav-item" href="/tags"><span class="nav-icon">#</span>@if (!isCollapsed) { <span>@LabelsProvider.Get("Nav_Tags")</span> }</NavLink>
+            <NavLink class="desktop-nav-item" href="/archive"><span class="nav-icon">&#9649;</span>@if (!isCollapsed) { <span>@LabelsProvider.Get("Nav_Archive")</span> }</NavLink>
+        </nav>
+        <div class="desktop-sidebar-footer">
+            <button class="desktop-nav-item desktop-nav-button" @onclick="ToggleSidebar" title="@(isCollapsed ? LabelsProvider.Get("Nav_ExpandMenu") : LabelsProvider.Get("Nav_CollapseMenu"))"><span class="nav-icon">@(isCollapsed ? "\u00BB" : "\u00AB")</span>@if (!isCollapsed) { <span>@LabelsProvider.Get("Nav_CollapseMenu")</span> }</button>
+            <button class="desktop-nav-item desktop-nav-button"><span class="nav-icon">&#9881;</span>@if (!isCollapsed) { <span>@LabelsProvider.Get("Nav_Settings")</span> }</button>
+        </div>
+    </aside>
+    <main class="desktop-main-area">
+        <header class="desktop-topbar">
+            <div class="desktop-breadcrumb">DocuPad <span>/</span> @CurrentSection</div>
+            <div class="desktop-topbar-actions"><button class="desktop-icon-button" title="@LabelsProvider.Get("Nav_Search")">&#8981;</button><button class="desktop-avatar" title="@LabelsProvider.Get("Nav_Profile")">M</button></div>
+        </header>
+        <section class="desktop-content">@Body</section>
+    </main>
+</div>
+
+@code {
+    private bool isCollapsed;
+
+    private string CurrentSection
+    {
+        get
+        {
+            var uri = NavigationManager.Uri;
+            if (uri.Contains("/favorites", StringComparison.OrdinalIgnoreCase)) return LabelsProvider.Get("Nav_Favorites");
+            if (uri.Contains("/tags", StringComparison.OrdinalIgnoreCase)) return LabelsProvider.Get("Nav_Tags");
+            if (uri.Contains("/archive", StringComparison.OrdinalIgnoreCase)) return LabelsProvider.Get("Nav_Archive");
+            if (uri.Contains("/notes", StringComparison.OrdinalIgnoreCase)) return LabelsProvider.Get("Notes_Default");
+            return LabelsProvider.Get("Nav_AllNotebooks");
+        }
+    }
+
+    private void ToggleSidebar() => isCollapsed = !isCollapsed;
+}

@@ -1,0 +1,59 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@layout MainLayout
+@using Features.Notes.Models
+@using Features.Notes.Services
+@using Shared.Resources.Labels
+@inject INoteService NoteService
+@inject CurrentUserContext UserContext
+@inject NavigationManager NavigationManager
+
+<div class="two-columns-layout">
+    <aside class="notebooks-panel">
+        <div class="panel-heading"><span>@LabelsProvider.Get("Notebooks_PanelTitle")</span><button class="panel-action" title="@LabelsProvider.Get("Notebooks_NewShort")" @onclick="CreateNotebook">+</button></div>
+        @if (notebooks.Count == 0)
+        {
+            <p class="panel-empty">@LabelsProvider.Get("Notebooks_PanelEmpty")</p>
+        }
+        else
+        {
+            <nav class="notebooks-list" aria-label="@LabelsProvider.Get("Notebooks_PanelTitle")">
+                @foreach (var notebook in notebooks)
+                {
+                    <button class="notebook-link @(IsSelected(notebook.Id) ? "is-selected" : "")" @onclick="@(() => OpenNotebook(notebook.Id))">
+                        <span class="notebook-color" style="background-color: @(notebook.Color ?? "#F5B731")"></span>
+                        <span class="notebook-link-text"><strong>@notebook.Name</strong><small>@LabelsProvider.Get("Notebooks_NoteCount", notebook.NoteCount)</small></span>
+                    </button>
+                }
+            </nav>
+        }
+    </aside>
+    <section class="two-columns-content">@Body</section>
+</div>
+
+@code {
+    private List<Notebook> notebooks = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        NavigationManager.LocationChanged += OnLocationChanged;
+        await LoadNotebooks();
+    }
+
+    private async Task LoadNotebooks()
+    {
+        notebooks = (await NoteService.GetNotebooksAsync(UserContext.UserId)).ToList();
+    }
+
+    private async void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        await LoadNotebooks();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => NavigationManager.LocationChanged -= OnLocationChanged;
+
+    private bool IsSelected(Guid id) => NavigationManager.Uri.Contains(id.ToString(), StringComparison.OrdinalIgnoreCase);
+    private void OpenNotebook(Guid id) => NavigationManager.NavigateTo($"/notebooks/{id}/notes");
+    private void CreateNotebook() => NavigationManager.NavigateTo("/notebooks");
+}

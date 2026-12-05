@@ -1,0 +1,159 @@
+@page "/favorites"
+@page "/tags"
+@page "/archive"
+@layout MainLayout
+@using Features.Notes.Models
+@using Features.Notes.Services
+@using Shared.Core.Enums
+@using Shared.Resources.Labels
+@using SharedUI.Components
+@inject INoteService NoteService
+@inject CurrentUserContext UserContext
+@inject NavigationManager NavigationManager
+
+<PageTitle>@PageTitle</PageTitle>
+
+<div class="page-shell">
+    <header class="page-header">
+        <div>
+            <h1>@PageTitle</h1>
+            <p>@PageDescription</p>
+        </div>
+        <BaseButton Text="@LabelsProvider.Get("Nav_AllNotes")" OnClick="OpenNotebooks" />
+    </header>
+
+    @if (isLoading)
+    {
+        <p class="state-message">@LabelsProvider.Common_Loading</p>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <Badge Text="@errorMessage" Variant="BadgeVariant.Danger" />
+    }
+    else if (activeSection == LibrarySection.Tags && selectedTag is null)
+    {
+        <div class="tag-library">
+            @if (tagCounts.Count == 0)
+            {
+                <div class="empty-state"><h2>@LabelsProvider.Get("Library_NoTagsTitle")</h2><p>@LabelsProvider.Get("Library_NoTagsText")</p></div>
+            }
+            else
+            {
+                @foreach (var tag in tagCounts)
+                {
+                    <button class="tag-library-item" @onclick="@(() => OpenTag(tag.Key))">
+                        <span>#@tag.Key</span><small>@LabelsProvider.Get("Notebooks_NoteCount", tag.Value)</small>
+                    </button>
+                }
+            }
+        </div>
+    }
+    else if (notes.Count == 0)
+    {
+        <div class="empty-state"><h2>@LabelsProvider.Get("Library_NoResultsTitle")</h2><p>@LabelsProvider.Get("Library_NoResultsText")</p></div>
+    }
+    else
+    {
+        <div class="card-grid">
+            @foreach (var note in notes)
+            {
+                <article class="note-card tone-@((int)note.Category % 5)">
+                    <h3>@note.Title</h3>
+                    <p class="note-preview">@note.Content</p>
+                    <div class="tag-row">
+                        <span class="tag-pill">@LabelsProvider.GetEnumLabel(note.Category)</span>
+                        @foreach (var tag in note.Tags)
+                        {
+                            <span class="tag-pill">#@tag</span>
+                        }
+                    </div>
+                    <small class="note-date">@note.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+                    <div class="card-actions">
+                        <BaseButton Text="@LabelsProvider.Get("Library_OpenNotebook")" Size="ButtonSize.Small" OnClick="@(() => OpenNotebook(note.NotebookId))" />
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private enum LibrarySection { Favorites, Tags, Archive }
+
+    private readonly List<Note> notes = new();
+    private readonly Dictionary<string, int> tagCounts = new(StringComparer.OrdinalIgnoreCase);
+    private bool isLoading;
+    private string? errorMessage;
+    private LibrarySection activeSection;
+    private string? selectedTag;
+
+    private string PageTitle => activeSection switch
+    {
+        LibrarySection.Favorites => LabelsProvider.Get("Nav_Favorites"),
+        LibrarySection.Tags => LabelsProvider.Get("Nav_Tags"),
+        LibrarySection.Archive => LabelsProvider.Get("Nav_Archive"),
+        _ => LabelsProvider.Get("Library_Default")
+    };
+
+    private string PageDescription => activeSection switch
+    {
+        LibrarySection.Favorites => LabelsProvider.Get("Library_FavoritesText"),
+        LibrarySection.Tags => LabelsProvider.Get("Library_TagsText"),
+        LibrarySection.Archive => LabelsProvider.Get("Library_ArchiveText"),
+        _ => string.Empty
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        activeSection = NavigationManager.Uri.Contains("/favorites", StringComparison.OrdinalIgnoreCase)
+            ? LibrarySection.Favorites
+            : NavigationManager.Uri.Contains("/tags", StringComparison.OrdinalIgnoreCase)
+                ? LibrarySection.Tags
+                : LibrarySection.Archive;
+
+        await LoadNotes();
+    }
+
+    private async Task LoadNotes()
+    {
+        isLoading = true;
+        errorMessage = null;
+        try
+        {
+            var notebooks = await NoteService.GetNotebooksAsync(UserContext.UserId);
+            var allNotes = (await Task.WhenAll(notebooks.Select(n => NoteService.GetNotesByNotebookAsync(n.Id))))
+                .SelectMany(items => items)
+                .ToList();
+
+            if (activeSection == LibrarySection.Favorites)
+                notes.AddRange(allNotes.Where(n => n.IsPinned));
+            else if (activeSection == LibrarySection.Archive)
+                notes.AddRange(allNotes.Where(n => n.Status == NoteStatus.Archived));
+            else
+            {
+                foreach (var tag in allNotes.SelectMany(n => n.Tags).Where(t => !string.IsNullOrWhiteSpace(t)))
+                    tagCounts[tag] = tagCounts.TryGetValue(tag, out var count) ? count + 1 : 1;
+            }
+        }
+        catch (Exception ex) { errorMessage = ex.Message; }
+        finally { isLoading = false; }
+    }
+
+    private void OpenNotebooks() => NavigationManager.NavigateTo("/notebooks");
+    private void OpenNotebook(Guid id) => NavigationManager.NavigateTo($"/notebooks/{id}/notes");
+    private async Task OpenTag(string tag)
+    {
+        selectedTag = tag;
+        notes.Clear();
+        isLoading = true;
+        try
+        {
+            var notebooks = await NoteService.GetNotebooksAsync(UserContext.UserId);
+            var allNotes = (await Task.WhenAll(notebooks.Select(n => NoteService.GetNotesByNotebookAsync(n.Id))))
+                .SelectMany(items => items);
+            notes.AddRange(allNotes.Where(n => n.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)));
+        }
+        catch (Exception ex) { errorMessage = ex.Message; }
+        finally { isLoading = false; }
+    }
+}

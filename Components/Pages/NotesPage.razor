@@ -1,253 +1,182 @@
 @page "/notebooks/{NotebookId:guid}/notes"
+@layout TwoColumnsLayout
 @using Features.Notes.Services
 @using Features.Notes.Managers
 @using Features.Notes.Models
 @using Shared.Core.Enums
 @using Shared.Resources.Labels
+@using SharedUI.Components
 @inject INoteService NoteService
-@inject INotebookRepository NotebookRepository
 @inject NoteManager NoteManager
 @inject NavigationManager NavigationManager
+@inject CurrentUserContext UserContext
 
-<div style="padding: 20px;">
-    <div style="margin-bottom: 20px;">
-        <button @onclick="GoBack" style="padding: 10px 20px; background: #757575; color: white; border: none; border-radius: 4px; cursor: pointer;">
-            ? @LabelsProvider.Common_Close
-        </button>
-    </div>
+<PageTitle>@LabelsProvider.Get("Notes_Default")</PageTitle>
 
-    <h1>Note in: @currentNotebook?.Name</h1>
+<div class="page-shell">
+    <header class="page-header">
+        <div>
+            <button class="back-link" @onclick="GoBack">@LabelsProvider.Get("Common_BackToNotebooks")</button>
+            <h1>@(currentNotebook?.Name ?? LabelsProvider.Get("Notes_Default"))</h1>
+            <p>@LabelsProvider.Get("Notes_Count", notes.Count)</p>
+        </div>
+        <BaseButton Text="@LabelsProvider.Get("Notes_NewShort")" Icon="+" OnClick="OpenCreateDialog" />
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage) && !showDialog)
+    {
+        <Badge Text="@errorMessage" Variant="BadgeVariant.Danger" />
+    }
 
     @if (isLoading)
     {
-        <p>@LabelsProvider.Common_Loading</p>
+        <p class="state-message">@LabelsProvider.Common_Loading</p>
     }
-    else if (!string.IsNullOrEmpty(errorMessage))
+    else if (notes.Count == 0)
     {
-        <p style="color: red;">@LabelsProvider.Common_Error: @errorMessage</p>
+        <div class="empty-state">
+            <h2>@LabelsProvider.Get("Notes_EmptyTitle")</h2>
+            <p>@LabelsProvider.Get("Notes_EmptyText")</p>
+        </div>
     }
     else
     {
-        <div style="margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 4px;">
-            <h3>@LabelsProvider.Notes_CreateNew</h3>
-            <input type="text" placeholder="@LabelsProvider.Notes_TitlePlaceholder" @bind="newNoteTitle" style="width: 100%; padding: 8px; margin: 10px 0;"/>
-            <textarea placeholder="@LabelsProvider.Notes_ContentPlaceholder" @bind="newNoteContent" style="width: 100%; padding: 8px; margin: 10px 0; min-height: 100px;"></textarea>
-            <button @onclick="CreateNote" style="padding: 10px 20px; background: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 10px;">
-                @LabelsProvider.Common_Add
-            </button>
-            <button @onclick="ResetNoteForm" style="padding: 10px 20px; background: #757575; color: white; border: none; border-radius: 4px; cursor: pointer;">
-                @LabelsProvider.Common_Cancel
-            </button>
-        </div>
-
-        @if (successMessage != null)
-        {
-            <p style="color: green; background: #e8f5e9; padding: 10px; border-radius: 4px;">@successMessage</p>
-        }
-
-        <h3>@LabelsProvider.Notes_Title</h3>
-        @if (notes != null && notes.Any())
-        {
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px;">
-                @foreach (var note in notes.OrderByDescending(n => n.ModifiedAt ?? n.CreatedAt))
-                {
-                    <div style="border: 1px solid #ddd; padding: 15px; border-radius: 4px; position: relative;">
-                        @if (note.IsPinned)
+        <div class="card-grid">
+            @foreach (var note in notes)
+            {
+                <article class="note-card tone-@((int)note.Category % 5)">
+                    <h3>@note.Title</h3>
+                    <p class="note-preview">@note.Content</p>
+                    <div class="tag-row">
+                        <span class="tag-pill">@LabelsProvider.GetEnumLabel(note.Category)</span>
+                        <span class="tag-pill">@LabelsProvider.GetEnumLabel(note.Priority)</span>
+                        @foreach (var tag in note.Tags)
                         {
-                            <span style="position: absolute; top: 10px; right: 10px; font-size: 1.2em;">??</span>
+                            <span class="tag-pill">#@tag</span>
                         }
-
-                        <h4>@note.Title</h4>
-                        <p style="color: #666; font-size: 0.9em; max-height: 60px; overflow: hidden;">
-                            @(note.Content.Length > 100 ? note.Content.Substring(0, 100) + "..." : note.Content)
-                        </p>
-
-                        <div style="display: flex; gap: 5px; margin: 8px 0;">
-                            <span style="font-size: 0.75em; background: #E3F2FD; color: #1976D2; padding: 3px 8px; border-radius: 12px;">
-                                @LabelsProvider.GetNotePriorityLabel((NotePriority)note.Priority)
-                            </span>
-                            <span style="font-size: 0.75em; background: #F3E5F5; color: #7B1FA2; padding: 3px 8px; border-radius: 12px;">
-                                @LabelsProvider.GetNoteCategoryLabel((NoteCategory)note.Category)
-                            </span>
-                        </div>
-
-                        <p style="color: #999; font-size: 0.8em;">
-                            @((note.ModifiedAt ?? note.CreatedAt).ToString("dd/MM/yyyy HH:mm"))
-                        </p>
-
-                        <div style="display: flex; gap: 8px;">
-                            <button @onclick="@(() => TogglePinNote(note.Id))" style="padding: 8px 12px; background: #FF9800; color: white; border: none; border-radius: 4px; cursor: pointer;">
-                                @(note.IsPinned ? LabelsProvider.Notes_Unpin : LabelsProvider.Notes_Pin)
-                            </button>
-                            <button @onclick="@(() => DeleteNote(note.Id))" style="padding: 8px 12px; background: #f44336; color: white; border: none; border-radius: 4px; cursor: pointer;">
-                                @LabelsProvider.Common_Delete
-                            </button>
-                        </div>
                     </div>
-                }
-            </div>
-        }
-        else
-        {
-            <p style="color: #999;">@LabelsProvider.Notes_Empty</p>
-        }
+                    <small class="note-date">@LabelsProvider.Get("Notes_CreatedOn", note.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))</small>
+                    <div class="card-actions">
+                        <BaseButton Text="@(note.IsPinned ? LabelsProvider.Get("Notes_UnpinShort") : LabelsProvider.Get("Notes_PinShort"))" Size="ButtonSize.Small" OnClick="@(() => TogglePin(note))" />
+                        <BaseButton Text="@LabelsProvider.Common_Delete" Size="ButtonSize.Small" Variant="ButtonVariant.Text" Color="danger" OnClick="@(() => AskDelete(note))" />
+                    </div>
+                </article>
+            }
+        </div>
     }
 </div>
 
-@code {
-    [Parameter]
-    public Guid NotebookId { get; set; }
+<BaseDialog Title="@LabelsProvider.Get("Notes_DialogTitle")" IsVisible="showDialog" IsVisibleChanged="OnDialogVisibilityChanged"
+            PositiveButtonText="@LabelsProvider.Common_Save" NegativeButtonText="@LabelsProvider.Common_Cancel" OnPositiveButtonClicked="CreateNote" Size="DialogSize.Large">
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <Badge Text="@errorMessage" Variant="BadgeVariant.Danger" />
+    }
+    <TextInput Label="@LabelsProvider.Get("Notes_TitleLabel")" Placeholder="@LabelsProvider.Get("Notes_TitleHint")" @bind-Value="newTitle" MaxLength="500" />
+    <TextArea Label="@LabelsProvider.Get("Notes_ContentLabel")" Placeholder="@LabelsProvider.Get("Notes_ContentHint")" @bind-Value="newContent" Rows="8" MaxLength="50000" />
+    <EnumSelect Label="@LabelsProvider.Notes_Category" EnumType="typeof(NoteCategory)" LabelProvider="LabelsProvider.GetEnumLabel" AllowEmpty="false" @bind-Value="category" />
+    <EnumSelect Label="@LabelsProvider.Notes_Priority" EnumType="typeof(NotePriority)" LabelProvider="LabelsProvider.GetEnumLabel" AllowEmpty="false" @bind-Value="priority" />
+    <TextInput Label="@LabelsProvider.Notes_Tags" Placeholder="@LabelsProvider.Get("Notes_TagsHint")" @bind-Value="newTags" MaxLength="1000" />
+</BaseDialog>
 
+<ConfirmationDialog Title="@LabelsProvider.Get("Common_ConfirmDeleteTitle")"
+                    Message="@(noteToDelete is null ? null : LabelsProvider.Get("Common_ConfirmDeleteText", noteToDelete.Title))"
+                    ConfirmButtonText="@LabelsProvider.Common_Delete" CancelButtonText="@LabelsProvider.Common_Cancel"
+                    IsVisible="noteToDelete is not null" IsVisibleChanged="OnDeleteVisibilityChanged"
+                    OnConfirmed="ConfirmDelete" />
+
+@code {
+    [Parameter] public Guid NotebookId { get; set; }
+
+    private Guid currentUserId => UserContext.UserId;
     private Notebook? currentNotebook;
     private List<Note> notes = new();
-    private string newNoteTitle = string.Empty;
-    private string newNoteContent = string.Empty;
-    private bool isLoading = false;
+    private bool isLoading;
+    private bool showDialog;
+    private string newTitle = string.Empty;
+    private string newContent = string.Empty;
+    private string newTags = string.Empty;
+    private string category = nameof(NoteCategory.General);
+    private string priority = nameof(NotePriority.Medium);
     private string? errorMessage;
-    private string? successMessage;
-    private Guid currentUserId = Guid.NewGuid();
+    private Note? noteToDelete;
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync() => await LoadData();
+
+    private async Task LoadData()
     {
+        isLoading = true;
+        errorMessage = null;
         try
         {
-            await LoadNotebookAndNotes();
+            currentNotebook = await NoteService.GetNotebookAsync(NotebookId);
+            notes = (await NoteService.GetNotesByNotebookAsync(NotebookId)).ToList();
         }
-        catch (Exception ex)
-        {
-            errorMessage = $"Errore durante l'inizializzazione: {ex.Message}";
-        }
+        catch (Exception ex) { errorMessage = ex.Message; }
+        finally { isLoading = false; }
     }
 
-    private async Task LoadNotebookAndNotes()
+    private void OpenCreateDialog()
     {
-        try
-        {
-            isLoading = true;
-            errorMessage = null;
+        newTitle = string.Empty;
+        newContent = string.Empty;
+        newTags = string.Empty;
+        category = nameof(NoteCategory.General);
+        priority = nameof(NotePriority.Medium);
+        errorMessage = null;
+        showDialog = true;
+    }
 
-            currentNotebook = await NotebookRepository.GetByIdAsync(NotebookId);
-            if (currentNotebook == null)
-            {
-                errorMessage = "Blocconote non trovato";
-                return;
-            }
-
-            var notesList = await NoteService.GetNotesByNotebookAsync(NotebookId);
-            notes = notesList.ToList();
-        }
-        catch (Exception ex)
-        {
-            errorMessage = $"Errore nel caricamento: {ex.Message}";
-        }
-        finally
-        {
-            isLoading = false;
-        }
+    private Task OnDialogVisibilityChanged(bool visible)
+    {
+        showDialog = visible;
+        return Task.CompletedTask;
     }
 
     private async Task CreateNote()
     {
+        if (string.IsNullOrWhiteSpace(newTitle) || currentNotebook is null)
+        {
+            errorMessage = LabelsProvider.Get("Common_TitleRequired");
+            return;
+        }
+
         try
         {
-            if (string.IsNullOrWhiteSpace(newNoteTitle))
-            {
-                errorMessage = "Il titolo della nota è obbligatorio";
-                return;
-            }
-
-            if (currentNotebook == null)
-            {
-                errorMessage = "Blocconote non trovato";
-                return;
-            }
-
-            isLoading = true;
-            errorMessage = null;
-            successMessage = null;
-
-            var note = await NoteManager.CreateNoteAsync(
-                currentUserId,
-                currentNotebook.IdEnte,
-                NotebookId,
-                newNoteTitle.Trim(),
-                newNoteContent?.Trim() ?? string.Empty
-            );
-
-            successMessage = "Nota creata con successo!";
-            ResetNoteForm();
-            await LoadNotebookAndNotes();
+            var note = await NoteManager.CreateNoteAsync(currentUserId, currentNotebook.IdEnte, NotebookId, newTitle.Trim(), newContent.Trim());
+            note.Category = Enum.Parse<NoteCategory>(category);
+            note.Priority = Enum.Parse<NotePriority>(priority);
+            note.Tags = newTags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            await NoteService.UpdateNoteAsync(note);
+            showDialog = false;
+            await LoadData();
         }
-        catch (Exception ex)
-        {
-            errorMessage = $"Errore nella creazione della nota: {ex.Message}";
-        }
-        finally
-        {
-            isLoading = false;
-        }
+        catch (Exception ex) { errorMessage = ex.Message; }
     }
 
-    private async Task TogglePinNote(Guid noteId)
+    private async Task TogglePin(Note note)
     {
-        try
-        {
-            var note = notes.FirstOrDefault(n => n.Id == noteId);
-            if (note != null)
-            {
-                isLoading = true;
-                errorMessage = null;
-
-                note.TogglePin(currentUserId);
-                await NoteService.UpdateNoteAsync(note);
-
-                successMessage = $"Nota {(note.IsPinned ? "bloccata" : "sbloccata")} con successo!";
-                await LoadNotebookAndNotes();
-            }
-        }
-        catch (Exception ex)
-        {
-            errorMessage = $"Errore: {ex.Message}";
-        }
-        finally
-        {
-            isLoading = false;
-        }
+        note.TogglePin(currentUserId);
+        try { await NoteService.UpdateNoteAsync(note); await LoadData(); }
+        catch (Exception ex) { errorMessage = ex.Message; }
     }
 
-    private async Task DeleteNote(Guid noteId)
+    private void AskDelete(Note note) => noteToDelete = note;
+
+    private Task OnDeleteVisibilityChanged(bool visible)
     {
-        try
-        {
-            isLoading = true;
-            errorMessage = null;
-            successMessage = null;
-
-            await NoteService.DeleteNoteAsync(noteId, currentUserId);
-
-            successMessage = "Nota eliminata con successo!";
-            await LoadNotebookAndNotes();
-        }
-        catch (Exception ex)
-        {
-            errorMessage = $"Errore nell'eliminazione della nota: {ex.Message}";
-        }
-        finally
-        {
-            isLoading = false;
-        }
+        if (!visible) noteToDelete = null;
+        return Task.CompletedTask;
     }
 
-    private void GoBack()
+    private async Task ConfirmDelete()
     {
-        NavigationManager.NavigateTo("/notebooks");
+        if (noteToDelete is null) return;
+        var id = noteToDelete.Id;
+        noteToDelete = null;
+        try { await NoteService.DeleteNoteAsync(id, currentUserId); await LoadData(); }
+        catch (Exception ex) { errorMessage = ex.Message; }
     }
 
-    private void ResetNoteForm()
-    {
-        newNoteTitle = string.Empty;
-        newNoteContent = string.Empty;
-        errorMessage = null;
-        successMessage = null;
-    }
+    private void GoBack() => NavigationManager.NavigateTo("/notebooks");
 }

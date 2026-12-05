@@ -1,177 +1,149 @@
 @page "/notebooks"
+@layout MainLayout
 @using Features.Notes.Services
 @using Features.Notes.Managers
 @using Features.Notes.Models
+@using SharedUI.Components
 @using Shared.Resources.Labels
 @inject INoteService NoteService
 @inject NoteManager NoteManager
+@inject CurrentUserContext UserContext
 
-<div style="padding: 20px;">
-    <h1>@LabelsProvider.Notebooks_Title</h1>
+<PageTitle>@LabelsProvider.Get("Notebooks_Title")</PageTitle>
+
+<div class="page-shell">
+    <header class="page-header">
+        <div>
+            <h1>@LabelsProvider.Get("Notebooks_Title")</h1>
+            <p>@LabelsProvider.Get("Notebooks_Subtitle")</p>
+        </div>
+        <BaseButton Text="@LabelsProvider.Get("Notebooks_NewShort")" Icon="+" OnClick="OpenCreateDialog" />
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage) && !showDialog)
+    {
+        <Badge Text="@errorMessage" Variant="BadgeVariant.Danger" />
+    }
 
     @if (isLoading)
     {
-        <p>@LabelsProvider.Common_Loading</p>
+        <p class="state-message">@LabelsProvider.Common_Loading</p>
     }
-    else if (!string.IsNullOrEmpty(errorMessage))
+    else if (notebooks.Count == 0)
     {
-        <p style="color: red;">@LabelsProvider.Common_Error: @errorMessage</p>
+        <div class="empty-state">
+            <h2>@LabelsProvider.Get("Notebooks_EmptyTitle")</h2>
+            <p>@LabelsProvider.Get("Notebooks_EmptyText")</p>
+        </div>
     }
     else
     {
-        <div style="margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 4px;">
-            <h3>@LabelsProvider.Notebooks_CreateNew</h3>
-            <input type="text" placeholder="@LabelsProvider.Notebooks_NamePlaceholder" @bind="newNotebookName" style="width: 100%; padding: 8px; margin: 10px 0;"/>
-            <input type="text" placeholder="@LabelsProvider.Notebooks_DescriptionPlaceholder" @bind="newNotebookDescription" style="width: 100%; padding: 8px; margin: 10px 0;"/>
-            <button @onclick="CreateNotebook" style="padding: 10px 20px; background: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 10px;">
-                @LabelsProvider.Common_Add
-            </button>
-            <button @onclick="ResetForm" style="padding: 10px 20px; background: #757575; color: white; border: none; border-radius: 4px; cursor: pointer;">
-                @LabelsProvider.Common_Cancel
-            </button>
-        </div>
-
-        @if (successMessage != null)
-        {
-            <p style="color: green; background: #e8f5e9; padding: 10px; border-radius: 4px;">@successMessage</p>
-        }
-
-        <h3>@LabelsProvider.Notebooks_Title</h3>
-        @if (notebooks != null && notebooks.Any())
-        {
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
-                @foreach (var notebook in notebooks)
-                {
-                    <div style="border: 1px solid #ddd; padding: 15px; border-radius: 4px;">
-                        <h4>@notebook.Name</h4>
-                        @if (!string.IsNullOrEmpty(notebook.Description))
-                        {
-                            <p style="color: #666; font-size: 0.9em;">@notebook.Description</p>
-                        }
-                        <p style="color: #999;">@notebook.NoteCount note(s)</p>
-                        <div style="display: flex; gap: 10px;">
-                            <a href="/notebooks/@notebook.Id/notes" style="padding: 8px 12px; background: #2196F3; color: white; text-decoration: none; border-radius: 4px; cursor: pointer;">
-                                @LabelsProvider.Common_Edit
-                            </a>
-                            <button @onclick="@(() => DeleteNotebook(notebook.Id))" style="padding: 8px 12px; background: #f44336; color: white; border: none; border-radius: 4px; cursor: pointer;">
-                                @LabelsProvider.Common_Delete
-                            </button>
-                        </div>
+        <div class="card-grid">
+            @for (var i = 0; i < notebooks.Count; i++)
+            {
+                var notebook = notebooks[i];
+                <article class="note-card tone-@(i % 5)" @onclick="@(() => OpenNotebook(notebook.Id))">
+                    <h3>@notebook.Name</h3>
+                    <p class="note-preview">@(string.IsNullOrWhiteSpace(notebook.Description) ? LabelsProvider.Get("Common_NoDescription") : notebook.Description)</p>
+                    <div class="tag-row">
+                        <span class="tag-pill">@LabelsProvider.Get("Notebooks_NoteCount", notebook.NoteCount)</span>
                     </div>
-                }
-            </div>
-        }
-        else
-        {
-            <p style="color: #999;">@LabelsProvider.Notebooks_Empty</p>
-        }
+                    <div class="card-actions" @onclick:stopPropagation="true">
+                        <BaseButton Text="@LabelsProvider.Get("Common_Open")" Size="ButtonSize.Small" OnClick="@(() => OpenNotebook(notebook.Id))" />
+                        <BaseButton Text="@LabelsProvider.Common_Delete" Size="ButtonSize.Small" Variant="ButtonVariant.Text" Color="danger" OnClick="@(() => AskDelete(notebook))" />
+                    </div>
+                </article>
+            }
+        </div>
     }
 </div>
 
-@code {
-    private List<Notebook> notebooks = new();
-    private string newNotebookName = string.Empty;
-    private string newNotebookDescription = string.Empty;
-    private bool isLoading = false;
-    private string? errorMessage;
-    private string? successMessage;
-    private Guid currentUserId = Guid.NewGuid();
-
-    protected override async Task OnInitializedAsync()
+<BaseDialog Title="@LabelsProvider.Get("Notebooks_DialogTitle")" IsVisible="showDialog" IsVisibleChanged="OnDialogVisibilityChanged"
+            PositiveButtonText="@LabelsProvider.Get("Common_Create")" NegativeButtonText="@LabelsProvider.Common_Cancel" OnPositiveButtonClicked="CreateNotebook">
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
     {
-        try
-        {
-            await LoadNotebooks();
-        }
-        catch (Exception ex)
-        {
-            errorMessage = $"Errore durante l'inizializzazione: {ex.Message}";
-        }
+        <Badge Text="@errorMessage" Variant="BadgeVariant.Danger" />
     }
+    <TextInput Label="@LabelsProvider.Get("Notebooks_NameLabel")" Placeholder="@LabelsProvider.Get("Notebooks_NameExample")" @bind-Value="newName" MaxLength="255" />
+    <TextArea Label="@LabelsProvider.Get("Notebooks_DescriptionLabel")" Placeholder="@LabelsProvider.Get("Notebooks_DescriptionHint")" @bind-Value="newDescription" Rows="3" MaxLength="1000" />
+</BaseDialog>
+
+<ConfirmationDialog Title="@LabelsProvider.Get("Common_ConfirmDeleteTitle")"
+                    Message="@(notebookToDelete is null ? null : LabelsProvider.Get("Common_ConfirmDeleteText", notebookToDelete.Name))"
+                    ConfirmButtonText="@LabelsProvider.Common_Delete" CancelButtonText="@LabelsProvider.Common_Cancel"
+                    IsVisible="notebookToDelete is not null" IsVisibleChanged="OnDeleteVisibilityChanged"
+                    OnConfirmed="ConfirmDelete" />
+
+@code {
+    private Guid currentUserId => UserContext.UserId;
+    private List<Notebook> notebooks = new();
+    private bool isLoading;
+    private bool showDialog;
+    private string newName = string.Empty;
+    private string newDescription = string.Empty;
+    private string? errorMessage;
+    private Notebook? notebookToDelete;
+
+    protected override async Task OnInitializedAsync() => await LoadNotebooks();
 
     private async Task LoadNotebooks()
     {
-        try
-        {
-            isLoading = true;
-            errorMessage = null;
+        isLoading = true;
+        errorMessage = null;
+        try { notebooks = (await NoteService.GetNotebooksAsync(currentUserId)).ToList(); }
+        catch (Exception ex) { errorMessage = ex.Message; }
+        finally { isLoading = false; }
+    }
 
-            var notebooksList = await NoteService.GetNotebooksAsync(currentUserId);
-            notebooks = notebooksList.ToList();
-        }
-        catch (Exception ex)
-        {
-            errorMessage = $"Errore nel caricamento dei blocconote: {ex.Message}";
-        }
-        finally
-        {
-            isLoading = false;
-        }
+    private void OpenCreateDialog()
+    {
+        newName = string.Empty;
+        newDescription = string.Empty;
+        errorMessage = null;
+        showDialog = true;
+    }
+
+    private Task OnDialogVisibilityChanged(bool visible)
+    {
+        showDialog = visible;
+        return Task.CompletedTask;
     }
 
     private async Task CreateNotebook()
     {
+        if (string.IsNullOrWhiteSpace(newName))
+        {
+            errorMessage = LabelsProvider.Get("Common_TitleRequired");
+            return;
+        }
+
         try
         {
-            if (string.IsNullOrWhiteSpace(newNotebookName))
-            {
-                errorMessage = "Il nome del blocconote è obbligatorio";
-                return;
-            }
-
-            isLoading = true;
-            errorMessage = null;
-            successMessage = null;
-
-            var notebook = await NoteManager.CreateNotebookAsync(
-                currentUserId, 
-                currentUserId, 
-                newNotebookName.Trim(),
-                newNotebookDescription?.Trim()
-            );
-
-            successMessage = $"Blocconote '{notebook.Name}' creato con successo!";
-            ResetForm();
+            await NoteManager.CreateNotebookAsync(currentUserId, currentUserId, newName.Trim(), newDescription.Trim());
+            showDialog = false;
             await LoadNotebooks();
         }
-        catch (Exception ex)
-        {
-            errorMessage = $"Errore nella creazione del blocconote: {ex.Message}";
-        }
-        finally
-        {
-            isLoading = false;
-        }
+        catch (Exception ex) { errorMessage = ex.Message; }
     }
 
-    private async Task DeleteNotebook(Guid notebookId)
+    private void OpenNotebook(Guid id) => NavigationManager.NavigateTo($"/notebooks/{id}/notes");
+
+    private void AskDelete(Notebook notebook) => notebookToDelete = notebook;
+
+    private Task OnDeleteVisibilityChanged(bool visible)
     {
-        try
-        {
-            isLoading = true;
-            errorMessage = null;
-            successMessage = null;
-
-            await NoteService.DeleteNotebookAsync(notebookId, currentUserId);
-
-            successMessage = "Blocconote eliminato con successo!";
-            await LoadNotebooks();
-        }
-        catch (Exception ex)
-        {
-            errorMessage = $"Errore nell'eliminazione del blocconote: {ex.Message}";
-        }
-        finally
-        {
-            isLoading = false;
-        }
+        if (!visible) notebookToDelete = null;
+        return Task.CompletedTask;
     }
 
-    private void ResetForm()
+    private async Task ConfirmDelete()
     {
-        newNotebookName = string.Empty;
-        newNotebookDescription = string.Empty;
-        errorMessage = null;
-        successMessage = null;
+        if (notebookToDelete is null) return;
+        var id = notebookToDelete.Id;
+        notebookToDelete = null;
+        try { await NoteService.DeleteNotebookAsync(id, currentUserId); await LoadNotebooks(); }
+        catch (Exception ex) { errorMessage = ex.Message; }
     }
+
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
 }
