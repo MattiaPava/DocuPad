@@ -1,0 +1,73 @@
+@namespace SharedUI.Components
+
+@* Checkbox Component *@
+
+<div class="checkbox-wrapper">
+    <div class="checkbox-container @(IsChecked ? "is-checked" : "") @(IsIndeterminate ? "is-indeterminate" : "")"
+         @onclick="ToggleCheckbox">
+        <input type="checkbox"
+               class="checkbox-input"
+               checked="@IsChecked"
+               @onchange="HandleChange"
+               disabled="@IsDisabled" />
+        <div class="checkbox-box">
+            @if (IsIndeterminate)
+            {
+                <span class="checkbox-indeterminate">&#8722;</span>
+            }
+            else if (IsChecked)
+            {
+                <span class="checkbox-checkmark">&#10003;</span>
+            }
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="checkbox-label" @onclick="ToggleCheckbox">@Label</label>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public bool IsChecked { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsCheckedChanged { get; set; }
+
+    [Parameter]
+    public bool IsIndeterminate { get; set; }
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public bool IsDisabled { get; set; }
+
+    private async Task HandleChange(ChangeEventArgs e)
+    {
+        bool newValue = (bool)(e.Value ?? false);
+        IsChecked = newValue;
+        IsIndeterminate = false;
+        await IsCheckedChanged.InvokeAsync(newValue);
+    }
+
+    private async Task ToggleCheckbox()
+    {
+        if (!IsDisabled)
+        {
+            if (IsIndeterminate)
+            {
+                IsChecked = true;
+                IsIndeterminate = false;
+            }
+            else
+            {
+                IsChecked = !IsChecked;
+            }
+            await IsCheckedChanged.InvokeAsync(IsChecked);
+        }
+    }
+}
+
+

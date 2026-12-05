@@ -1,0 +1,17 @@
+@namespace SharedUI.Components
+
+<section class="shared-card">
+    <h2>@Title</h2>
+    <div class="shared-card-content">
+        @ChildContent
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}
+

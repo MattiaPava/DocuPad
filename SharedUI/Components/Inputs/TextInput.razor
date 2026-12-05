@@ -1,0 +1,113 @@
+@namespace SharedUI.Components
+
+@* Base Text Input Component *@
+
+<div class="input-wrapper @(HasError ? "has-error" : "") @(IsFocused ? "is-focused" : "")">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label for="@InputId" class="input-label">@Label</label>
+    }
+
+    <div class="input-container">
+        @if (!string.IsNullOrEmpty(LeadingIcon))
+        {
+            <span class="input-leading-icon">@LeadingIcon</span>
+        }
+
+        <input class="shared-input"
+               id="@InputId"
+               type="@InputType"
+               placeholder="@Placeholder"
+               value="@Value"
+               @oninput="HandleInput"
+               @onfocus="HandleFocus"
+               @onblur="HandleBlur"
+               disabled="@IsDisabled"
+               maxlength="@(MaxLength > 0 ? MaxLength : null)" />
+
+        @if (!string.IsNullOrEmpty(TrailingIcon))
+        {
+            <span class="input-trailing-icon">@TrailingIcon</span>
+        }
+
+        @if (ShowClear && !string.IsNullOrEmpty(Value))
+        {
+            <button class="input-clear-btn" @onclick="ClearInput" type="button">×</button>
+        }
+    </div>
+
+    @if (!string.IsNullOrEmpty(HelperText))
+    {
+        <span class="input-helper-text @(HasError ? "error" : "")">@HelperText</span>
+    }
+
+    @if (MaxLength > 0)
+    {
+        <span class="input-counter">@((Value?.Length ?? 0)) / @MaxLength</span>
+    }
+</div>
+
+@code {
+    private readonly string InputId = $"input-{Guid.NewGuid()}";
+    private bool IsFocused { get; set; }
+
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string? Placeholder { get; set; }
+
+    [Parameter]
+    public string? HelperText { get; set; }
+
+    [Parameter]
+    public string InputType { get; set; } = "text";
+
+    [Parameter]
+    public string? LeadingIcon { get; set; }
+
+    [Parameter]
+    public string? TrailingIcon { get; set; }
+
+    [Parameter]
+    public bool IsDisabled { get; set; }
+
+    [Parameter]
+    public bool HasError { get; set; }
+
+    [Parameter]
+    public bool ShowClear { get; set; } = true;
+
+    [Parameter]
+    public int MaxLength { get; set; }
+
+    private async Task HandleInput(ChangeEventArgs e)
+    {
+        Value = e.Value?.ToString() ?? string.Empty;
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private void HandleFocus()
+    {
+        IsFocused = true;
+    }
+
+    private void HandleBlur()
+    {
+        IsFocused = false;
+    }
+
+    private async Task ClearInput()
+    {
+        Value = string.Empty;
+        await ValueChanged.InvokeAsync(Value);
+    }
+}
+
+

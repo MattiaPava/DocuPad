@@ -1,0 +1,98 @@
+.page-layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: #fafafa;
+}
+
+.page-header {
+    flex: 0 0 auto;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.page-main {
+    flex: 1;
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+.page-footer {
+    flex: 0 0 auto;
+    background-color: #f5f5f5;
+    border-top: 1px solid #e0e0e0;
+    padding: 1.5rem;
+}
+
+/* Mobile Layout */
+.page-layout.mobile .page-main {
+    padding: 1rem;
+}
+
+.page-layout.mobile .page-footer {
+    padding: 1rem;
+}
+
+/* Desktop Layout */
+.page-layout.desktop .page-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.page-layout.desktop .page-footer {
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 2rem;
+}
+
+/* Tablet Portrait */
+.page-layout.tabletportrait .page-main {
+    padding: 1.5rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Tablet Landscape */
+.page-layout.tabletlandscape .page-main {
+    padding: 1.5rem;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .page-main {
+        padding: 1rem;
+    }
+
+    .page-footer {
+        padding: 1rem;
+    }
+}
+
+@media (min-width: 601px) and (max-width: 1024px) {
+    .page-main {
+        padding: 1.5rem;
+    }
+
+    .page-footer {
+        padding: 1.5rem;
+    }
+}
+
+@media (min-width: 1025px) {
+    .page-main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .page-footer {
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 100%;
+        padding: 2rem;
+    }
+}

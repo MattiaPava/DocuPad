@@ -1,0 +1,68 @@
+@namespace SharedUI.Components
+
+@* Dropdown Button Component *@
+
+<div class="dropdown-btn-container">
+    <button class="dropdown-btn @(IsOpen ? "is-open" : "")"
+            @onclick="ToggleDropdown">
+        @if (!string.IsNullOrEmpty(Icon))
+        {
+            <span class="dropdown-icon">@Icon</span>
+        }
+        <span>@Text</span>
+        <span class="dropdown-arrow">&#9662;</span>
+    </button>
+
+    @if (IsOpen)
+    {
+        <div class="dropdown-menu @(DropdownPosition.ToString().ToLower())">
+            @foreach (var item in Items)
+            {
+                <button class="dropdown-item @(item.IsDisabled ? "is-disabled" : "")"
+                        @onclick="() => SelectItem(item)"
+                        disabled="@item.IsDisabled">
+                    @if (!string.IsNullOrEmpty(item.Icon))
+                    {
+                        <span class="item-icon">@item.Icon</span>
+                    }
+                    <span class="item-label">@item.Label</span>
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string Text { get; set; } = "Dropdown";
+
+    [Parameter]
+    public string? Icon { get; set; }
+
+    [Parameter]
+    public List<DropdownItem> Items { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<DropdownItem> OnItemSelected { get; set; }
+
+    [Parameter]
+    public DropdownPosition DropdownPosition { get; set; } = DropdownPosition.Bottom;
+
+    private bool IsOpen { get; set; }
+
+    private void ToggleDropdown()
+    {
+        IsOpen = !IsOpen;
+    }
+
+    private async Task SelectItem(DropdownItem item)
+    {
+        if (!item.IsDisabled)
+        {
+            await OnItemSelected.InvokeAsync(item);
+            IsOpen = false;
+        }
+    }
+}
+
+

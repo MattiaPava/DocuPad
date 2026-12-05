@@ -1,0 +1,125 @@
+﻿.spinner-wrapper {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.3);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.spinner-wrapper.is-visible {
+    display: flex;
+}
+
+.spinner-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+}
+
+/* Circle Spinner */
+.spinner.circle {
+    border: 4px solid rgba(245, 183, 49, 0.2);
+    border-top-color: #F5B731;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+/* Dots Spinner */
+.spinner.dots::after {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #F5B731;
+    border-radius: 50%;
+    animation: dots 1.4s infinite;
+}
+
+@keyframes dots {
+    0%, 100% {
+        opacity: 0.2;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+/* Bars Spinner */
+.spinner.bars {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.spinner.bars::before,
+.spinner.bars::after {
+    content: '';
+    width: 4px;
+    height: 20px;
+    background-color: #F5B731;
+    border-radius: 2px;
+    animation: bars 0.8s infinite;
+}
+
+.spinner.bars::before {
+    animation-delay: 0s;
+}
+
+.spinner.bars::after {
+    animation-delay: 0.2s;
+}
+
+@keyframes bars {
+    0%, 100% {
+        transform: scaleY(0.5);
+        opacity: 0.5;
+    }
+    50% {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
+/* Pulse Spinner */
+.spinner.pulse {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background-color: #F5B731;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 0.2;
+        transform: scale(0.8);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.spinner-message {
+    color: #F5B731;
+    font-size: 1rem;
+    margin: 0;
+}

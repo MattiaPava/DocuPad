@@ -1,0 +1,63 @@
+@namespace SharedUI.Components
+
+@* Chip Component - Compact interactive element *@
+
+<div class="chip @ChipClass @(IsSelected ? "is-selected" : "")"
+     @onclick="HandleClick">
+    @if (!string.IsNullOrEmpty(LeadingIcon))
+    {
+        <span class="chip-leading-icon">@LeadingIcon</span>
+    }
+
+    <span class="chip-label">@Label</span>
+
+    @if (!string.IsNullOrEmpty(TrailingIcon) && IsRemovable)
+    {
+        <button class="chip-remove" @onclick="HandleRemove" @onclick:preventDefault type="button">@TrailingIcon</button>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? LeadingIcon { get; set; }
+
+    [Parameter]
+    public string? TrailingIcon { get; set; } = "×";
+
+    [Parameter]
+    public bool IsSelected { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsSelectedChanged { get; set; }
+
+    [Parameter]
+    public bool IsRemovable { get; set; }
+
+    [Parameter]
+    public EventCallback OnRemoved { get; set; }
+
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    [Parameter]
+    public ChipVariant Variant { get; set; } = ChipVariant.Filled;
+
+    public string ChipClass => Variant.ToString().ToLower();
+
+    private async Task HandleClick()
+    {
+        IsSelected = !IsSelected;
+        await IsSelectedChanged.InvokeAsync(IsSelected);
+        await OnClick.InvokeAsync();
+    }
+
+    private void HandleRemove()
+    {
+        _ = OnRemoved.InvokeAsync();
+    }
+}
+
+

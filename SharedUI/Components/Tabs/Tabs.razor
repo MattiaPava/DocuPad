@@ -1,0 +1,67 @@
+@* Tabs Component - Tabbed navigation *@
+@namespace SharedUI.Components
+
+<div class="tabs-container">
+    <div class="tabs-header" role="tablist">
+        @foreach (var tab in Items)
+        {
+            <button class="tab-button @(SelectedTabId == tab.Id ? "is-active" : "") @(tab.IsDisabled ? "is-disabled" : "")"
+                    @onclick="() => SelectTab(tab.Id)"
+                    role="tab"
+                    aria-selected="@(SelectedTabId == tab.Id)"
+                    disabled="@tab.IsDisabled">
+                @if (!string.IsNullOrEmpty(tab.Icon))
+                {
+                    <span class="tab-icon">@tab.Icon</span>
+                }
+                <span class="tab-label">@tab.Label</span>
+            </button>
+        }
+    </div>
+
+    <div class="tabs-content" role="tabpanel">
+        @foreach (var tab in Items)
+        {
+            @if (SelectedTabId == tab.Id)
+            {
+                <div class="tab-pane is-active">
+                    @tab.Content
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public List<TabItem> Items { get; set; } = new();
+
+    [Parameter]
+    public string? SelectedTabId { get; set; }
+
+    [Parameter]
+    public EventCallback<string> SelectedTabIdChanged { get; set; }
+
+    [Parameter]
+    public bool FullWidth { get; set; } = false;
+
+    [Parameter]
+    public string? CustomClass { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (string.IsNullOrEmpty(SelectedTabId) && Items.Count > 0)
+        {
+            SelectedTabId = Items.First().Id;
+        }
+    }
+
+    private async Task SelectTab(string tabId)
+    {
+        if (SelectedTabId != tabId)
+        {
+            SelectedTabId = tabId;
+            await SelectedTabIdChanged.InvokeAsync(tabId);
+        }
+    }
+}

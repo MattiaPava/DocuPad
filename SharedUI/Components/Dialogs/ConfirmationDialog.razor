@@ -1,0 +1,62 @@
+@namespace SharedUI.Components
+
+@* Confirmation Dialog - Yes/No dialog *@
+
+<BaseDialog Title="@Title" 
+            IsVisible="@IsVisible" 
+            IsVisibleChanged="@IsVisibleChanged"
+            PositiveButtonText="@ConfirmButtonText"
+            NegativeButtonText="@CancelButtonText"
+            OnPositiveButtonClicked="@OnConfirmed"
+            OnNegativeButtonClicked="@OnCancelled"
+            ShowCloseButton="@ShowCloseButton"
+            Size="@Size"
+            DismissibleOnBackdropClick="@DismissibleOnBackdropClick">
+    <div class="confirmation-dialog-content">
+        @if (!string.IsNullOrEmpty(Message))
+        {
+            <p>@Message</p>
+        }
+        @ChildContent
+    </div>
+</BaseDialog>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = "Conferma";
+
+    [Parameter]
+    public string? Message { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public string ConfirmButtonText { get; set; } = "Conferma";
+
+    [Parameter]
+    public string CancelButtonText { get; set; } = "Annulla";
+
+    [Parameter]
+    public EventCallback OnConfirmed { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancelled { get; set; }
+
+    [Parameter]
+    public bool IsVisible { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsVisibleChanged { get; set; }
+
+    [Parameter]
+    public bool ShowCloseButton { get; set; } = true;
+
+    [Parameter]
+    public DialogSize Size { get; set; } = DialogSize.Small;
+
+    [Parameter]
+    public bool DismissibleOnBackdropClick { get; set; } = false;
+}
+
+

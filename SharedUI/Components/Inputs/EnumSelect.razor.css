@@ -1,0 +1,82 @@
+﻿.select-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.select-label {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #333333;
+    display: block;
+}
+
+.select-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.shared-select {
+    width: 100%;
+    padding: 0.75rem 2.5rem 0.75rem 1rem;
+    border: 1px solid #e6e2dc;
+    border-radius: 0.5rem;
+    background-color: #fffdfa;
+    font-size: 1rem;
+    color: #000000;
+    cursor: pointer;
+    appearance: none;
+    transition: all 0.2s ease;
+}
+
+.select-wrapper.is-focused .shared-select {
+    border-color: #F5B731;
+    box-shadow: 0 0 0 3px rgba(245, 183, 49, 0.25);
+    outline: none;
+}
+
+.select-wrapper.has-error .shared-select {
+    border-color: #dc3545;
+}
+
+.select-wrapper.has-error.is-focused .shared-select {
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+}
+
+.shared-select:disabled {
+    background-color: #f5f5f5;
+    color: #999999;
+    cursor: not-allowed;
+}
+
+.shared-select option {
+    color: #000000;
+    background-color: #ffffff;
+}
+
+.select-arrow {
+    position: absolute;
+    right: 1rem;
+    pointer-events: none;
+    color: #666666;
+    font-size: 0.75rem;
+}
+
+.select-helper-text {
+    font-size: 0.85rem;
+    color: #666666;
+}
+
+.select-helper-text.error {
+    color: #dc3545;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .shared-select {
+        padding: 0.6rem 2.3rem 0.6rem 0.8rem;
+        font-size: 1rem;
+    }
+}

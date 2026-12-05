@@ -1,0 +1,23 @@
+.flexbox {
+    display: flex;
+}
+
+.flex-row {
+    flex-direction: row;
+}
+
+.flex-column {
+    flex-direction: column;
+}
+
+.flex-rowreverse {
+    flex-direction: row-reverse;
+}
+
+.flex-columnreverse {
+    flex-direction: column-reverse;
+}
+
+.flex-wrap {
+    flex-wrap: wrap;
+}

@@ -1,0 +1,112 @@
+.windows-app-bar {
+    background-color: #f3f3f3;
+    border-bottom: 1px solid #cccccc;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    height: 48px;
+    display: flex;
+    align-items: center;
+}
+
+.windows-app-bar-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 0.5rem;
+    height: 100%;
+}
+
+.windows-app-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 0 0 auto;
+}
+
+.windows-menu-button {
+    background-color: transparent;
+    border: none;
+    font-size: 1.25rem;
+    color: #333333;
+    cursor: pointer;
+    padding: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+}
+
+.windows-menu-button:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.windows-menu-button:active {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.menu-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.windows-app-bar-title {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: #333333;
+    white-space: nowrap;
+}
+
+.windows-app-bar-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 0 1rem;
+}
+
+.windows-app-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 0 0 auto;
+}
+
+.windows-action-button {
+    background-color: transparent;
+    border: none;
+    font-size: 1.25rem;
+    color: #333333;
+    cursor: pointer;
+    padding: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+    min-width: 40px;
+    min-height: 40px;
+}
+
+.windows-action-button:hover:not(.is-disabled) {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.windows-action-button:active:not(.is-disabled) {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.windows-action-button.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.action-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}

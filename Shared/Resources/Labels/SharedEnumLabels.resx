@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Microsoft ResX file format -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="5" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <!-- NoteCategory Enum Labels -->
+  <data name="NoteCategory_General" xml:space="preserve">
+    <value>Generale</value>
+  </data>
+  <data name="NoteCategory_Work" xml:space="preserve">
+    <value>Lavoro</value>
+  </data>
+  <data name="NoteCategory_Personal" xml:space="preserve">
+    <value>Personale</value>
+  </data>
+  <data name="NoteCategory_Important" xml:space="preserve">
+    <value>Importante</value>
+  </data>
+  <data name="NoteCategory_Urgent" xml:space="preserve">
+    <value>Urgente</value>
+  </data>
+  <data name="NoteCategory_Ideas" xml:space="preserve">
+    <value>Idee</value>
+  </data>
+  <data name="NoteCategory_Todo" xml:space="preserve">
+    <value>Da Fare</value>
+  </data>
+  <data name="NoteCategory_Meeting" xml:space="preserve">
+    <value>Riunione</value>
+  </data>
+  <!-- NotePriority Enum Labels -->
+  <data name="NotePriority_Low" xml:space="preserve">
+    <value>Bassa</value>
+  </data>
+  <data name="NotePriority_Medium" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="NotePriority_High" xml:space="preserve">
+    <value>Alta</value>
+  </data>
+  <data name="NotePriority_Critical" xml:space="preserve">
+    <value>Critica</value>
+  </data>
+  <!-- NoteStatus Enum Labels -->
+  <data name="NoteStatus_Draft" xml:space="preserve">
+    <value>Bozza</value>
+  </data>
+  <data name="NoteStatus_Published" xml:space="preserve">
+    <value>Pubblicata</value>
+  </data>
+  <data name="NoteStatus_Archived" xml:space="preserve">
+    <value>Archiviata</value>
+  </data>
+  <data name="NoteStatus_Deleted" xml:space="preserve">
+    <value>Eliminata</value>
+  </data>
+</root>

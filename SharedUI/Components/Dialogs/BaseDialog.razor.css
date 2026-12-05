@@ -1,0 +1,172 @@
+﻿.dialog-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(40, 30, 15, 0.45);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    animation: fadeIn 0.2s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.dialog-container {
+    background: #fffdfa;
+    border-radius: 1rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease-out;
+    display: flex;
+    flex-direction: column;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.dialog-small {
+    width: 90%;
+    max-width: 300px;
+}
+
+.dialog-medium {
+    width: 90%;
+    max-width: 500px;
+}
+
+.dialog-large {
+    width: 90%;
+    max-width: 800px;
+}
+
+.dialog-fullscreen {
+    width: 95%;
+    height: 95vh;
+}
+
+.dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid #e6e2dc;
+}
+
+.dialog-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #000000;
+}
+
+.dialog-close {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: #666666;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    transition: color 0.2s ease;
+}
+
+.dialog-close:hover {
+    color: #000000;
+}
+
+.dialog-content {
+    padding: 1.5rem;
+    flex: 1;
+    overflow-y: auto;
+    color: #444444;
+}
+
+.dialog-actions {
+    display: flex;
+    gap: 1rem;
+    padding: 1.5rem;
+    border-top: 1px solid #e0e0e0;
+    justify-content: flex-end;
+}
+
+.dialog-actions .btn {
+    padding: 0.5rem 1.5rem;
+    font-size: 1rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.dialog-actions .btn-primary {
+    background-color: #F5B731;
+    color: #3A2A00;
+    font-weight: 600;
+    border: 1px solid #F5B731;
+}
+
+.dialog-actions .btn-primary:hover {
+    background-color: #E0A21B;
+    border-color: #E0A21B;
+}
+
+.dialog-actions .btn:focus-visible,
+.dialog-close:focus-visible {
+    outline: 2px solid #F5B731;
+    outline-offset: 2px;
+}
+
+.dialog-actions .btn-secondary {
+    background-color: #ffffff;
+    color: #55555d;
+    border: 1px solid #e6e2dc;
+}
+
+.dialog-actions .btn-secondary:hover {
+    background-color: #f5f5f5;
+    border-color: #F5B731;
+}
+
+/* Responsive Design */
+@media (max-width: 600px) {
+    .dialog-medium,
+    .dialog-large {
+        width: 95%;
+        max-width: 100%;
+    }
+
+    .dialog-header {
+        padding: 1rem;
+    }
+
+    .dialog-content {
+        padding: 1rem;
+    }
+
+    .dialog-actions {
+        flex-direction: column;
+        padding: 1rem;
+    }
+
+    .dialog-actions .btn {
+        width: 100%;
+    }
+}

@@ -1,0 +1,133 @@
+@namespace SharedUI.Components
+
+@* Enum Select Component - Dropdown for enum values *@
+
+<div class="select-wrapper @(HasError ? "has-error" : "") @(IsFocused ? "is-focused" : "")">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label for="@SelectId" class="select-label">@Label</label>
+    }
+
+    <div class="select-container">
+        <select class="shared-select"
+                id="@SelectId"
+                value="@SelectedValue"
+                @onchange="HandleSelectChange"
+                @onfocus="HandleFocus"
+                @onblur="HandleBlur"
+                disabled="@IsDisabled">
+            @if (AllowEmpty && string.IsNullOrEmpty(SelectedValue))
+            {
+                <option value="">@EmptyOptionLabel</option>
+            }
+            @foreach (var item in EnumItems)
+            {
+                <option value="@item.Value" selected="@(item.Value == SelectedValue)">@item.Label</option>
+            }
+        </select>
+        <span class="select-arrow">&#9662;</span>
+    </div>
+
+    @if (!string.IsNullOrEmpty(HelperText))
+    {
+        <span class="select-helper-text @(HasError ? "error" : "")">@HelperText</span>
+    }
+</div>
+
+@code {
+    private string SelectId => $"select-{Guid.NewGuid()}";
+    private bool IsFocused { get; set; }
+    private string SelectedValue { get; set; } = string.Empty;
+
+    [Parameter]
+    public Type? EnumType { get; set; }
+
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string? HelperText { get; set; }
+
+    [Parameter]
+    public bool IsDisabled { get; set; }
+
+    [Parameter]
+    public bool HasError { get; set; }
+
+    [Parameter]
+    public bool AllowEmpty { get; set; } = true;
+
+    [Parameter]
+    public string EmptyOptionLabel { get; set; } = "-- Seleziona --";
+
+    [Parameter]
+    public Func<Enum, string>? LabelProvider { get; set; }
+
+    private List<EnumItem> EnumItems { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        LoadEnumItems();
+        SelectedValue = Value ?? string.Empty;
+    }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        SelectedValue = Value ?? string.Empty;
+    }
+
+    private void LoadEnumItems()
+    {
+        EnumItems.Clear();
+
+        if (EnumType != null && EnumType.IsEnum)
+        {
+            var enumValues = Enum.GetValues(EnumType);
+            foreach (var enumValue in enumValues)
+            {
+                var value = enumValue.ToString() ?? string.Empty;
+                var label = GetEnumDisplayName(enumValue);
+                EnumItems.Add(new EnumItem { Value = value, Label = label });
+            }
+        }
+    }
+
+    private string GetEnumDisplayName(object? enumValue)
+    {
+        if (enumValue == null) return string.Empty;
+
+        var fieldInfo = EnumType?.GetField(enumValue.ToString() ?? string.Empty);
+        var displayAttribute = fieldInfo?.GetCustomAttributes(typeof(System.ComponentModel.DataAnnotations.DisplayAttribute), false)
+            .FirstOrDefault() as System.ComponentModel.DataAnnotations.DisplayAttribute;
+
+        if (displayAttribute?.Name != null) return displayAttribute.Name;
+        return LabelProvider?.Invoke((Enum)enumValue) ?? enumValue.ToString() ?? string.Empty;
+    }
+
+    private async Task HandleSelectChange(ChangeEventArgs args)
+    {
+        SelectedValue = args.Value?.ToString() ?? string.Empty;
+        Value = SelectedValue;
+        await ValueChanged.InvokeAsync(SelectedValue);
+    }
+
+    private void HandleFocus()
+    {
+        IsFocused = true;
+    }
+
+    private void HandleBlur()
+    {
+        IsFocused = false;
+    }
+}
+
+

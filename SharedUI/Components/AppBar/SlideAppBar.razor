@@ -1,0 +1,74 @@
+@namespace SharedUI.Components
+
+@* Slide AppBar Component - Mobile version with drawer toggle *@
+
+<div class="slide-appbar-wrapper">
+    <header class="slide-app-bar">
+        <div class="slide-app-bar-container">
+            <button class="slide-menu-toggle" @onclick="OnMenuToggleClicked" title="Menu">
+                <span class="toggle-icon">&#9776;</span>
+            </button>
+
+            <div class="slide-app-bar-title-wrapper">
+                @if (!string.IsNullOrEmpty(Title))
+                {
+                    <h1 class="slide-app-bar-title">@Title</h1>
+                }
+                @CenterContent
+            </div>
+
+            <div class="slide-app-bar-actions">
+                @foreach (var action in TrailingActions)
+                {
+                    <IconButton Icon="@action.Icon" 
+                               OnClick="@(async () => await OnTrailingActionClicked.InvokeAsync(action))"
+                               Tooltip="@action.Tooltip"
+                               IsDisabled="@action.IsDisabled"
+                               Size="IconButtonSize.Small" />
+                }
+            </div>
+        </div>
+    </header>
+
+    @if (ShowDrawer && DrawerContent != null)
+    {
+        <div class="slide-drawer-overlay" @onclick="OnDrawerBackdropClicked"></div>
+        <aside class="slide-drawer @(ShowDrawer ? "is-open" : "")">
+            @DrawerContent
+        </aside>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public List<AppBarAction> TrailingActions { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<AppBarAction> OnTrailingActionClicked { get; set; }
+
+    [Parameter]
+    public EventCallback OnMenuToggleClicked { get; set; }
+
+    [Parameter]
+    public RenderFragment? CenterContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? DrawerContent { get; set; }
+
+    [Parameter]
+    public bool ShowDrawer { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> ShowDrawerChanged { get; set; }
+
+    private async Task OnDrawerBackdropClicked()
+    {
+        ShowDrawer = false;
+        await ShowDrawerChanged.InvokeAsync(false);
+    }
+}
+
+

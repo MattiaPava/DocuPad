@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Microsoft ResX file format -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="5" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <!-- Common Labels -->
+  <data name="Common_Add" xml:space="preserve">
+    <value>Aggiungi</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>Elimina</value>
+  </data>
+  <data name="Common_Edit" xml:space="preserve">
+    <value>Modifica</value>
+  </data>
+  <data name="Common_Loading" xml:space="preserve">
+    <value>Caricamento...</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Salva</value>
+  </data>
+  <data name="Common_Search" xml:space="preserve">
+    <value>Cerca</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
+  <data name="Common_Error" xml:space="preserve">
+    <value>Errore</value>
+  </data>
+  <data name="Common_Success" xml:space="preserve">
+    <value>Successo</value>
+  </data>
+  <data name="Common_Empty" xml:space="preserve">
+    <value>Vuoto</value>
+  </data>
+  <!-- Notebooks Labels -->
+  <data name="Notebooks_Title" xml:space="preserve">
+    <value>Blocchi Note</value>
+  </data>
+  <data name="Notebooks_CreateNew" xml:space="preserve">
+    <value>Nuovo Blocco Note</value>
+  </data>
+  <data name="Notebooks_Empty" xml:space="preserve">
+    <value>Nessun blocco note. Crea il primo!</value>
+  </data>
+  <data name="Notebooks_NamePlaceholder" xml:space="preserve">
+    <value>Nome blocco note</value>
+  </data>
+  <data name="Notebooks_DescriptionPlaceholder" xml:space="preserve">
+    <value>Descrizione (opzionale)</value>
+  </data>
+  <!-- Notes Labels -->
+  <data name="Notes_Title" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Notes_CreateNew" xml:space="preserve">
+    <value>Nuova Nota</value>
+  </data>
+  <data name="Notes_Empty" xml:space="preserve">
+    <value>Nessuna nota. Creane una!</value>
+  </data>
+  <data name="Notes_TitlePlaceholder" xml:space="preserve">
+    <value>Titolo nota</value>
+  </data>
+  <data name="Notes_ContentPlaceholder" xml:space="preserve">
+    <value>Contenuto nota</value>
+  </data>
+  <data name="Notes_Category" xml:space="preserve">
+    <value>Categoria</value>
+  </data>
+  <data name="Notes_Priority" xml:space="preserve">
+    <value>Priorit&#224;</value>
+  </data>
+  <data name="Notes_Status" xml:space="preserve">
+    <value>Stato</value>
+  </data>
+  <data name="Notes_DueDate" xml:space="preserve">
+    <value>Data Scadenza</value>
+  </data>
+  <data name="Notes_Tags" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="Notes_MarkAsComplete" xml:space="preserve">
+    <value>Segna come completata</value>
+  </data>
+  <data name="Notes_Pin" xml:space="preserve">
+    <value>Fissa in alto</value>
+  </data>
+  <data name="Notes_Unpin" xml:space="preserve">
+    <value>Rimuovi da in alto</value>
+  </data>
+  <data name="Notes_Duplicate" xml:space="preserve">
+    <value>Duplica</value>
+  </data>
+  <data name="Notes_Archive" xml:space="preserve">
+    <value>Archivia</value>
+  </data>
+  <!-- Common (UI) -->
+  <data name="Common_Open" xml:space="preserve"><value>Apri</value></data>
+  <data name="Common_Create" xml:space="preserve"><value>Crea</value></data>
+  <data name="Common_Confirm" xml:space="preserve"><value>Conferma</value></data>
+  <data name="Common_Select" xml:space="preserve"><value>-- Seleziona --</value></data>
+  <data name="Common_NoDescription" xml:space="preserve"><value>Nessuna descrizione</value></data>
+  <data name="Common_TitleRequired" xml:space="preserve"><value>Il titolo &#232; obbligatorio.</value></data>
+  <data name="Common_BackToNotebooks" xml:space="preserve"><value>&#8592; Blocchi note</value></data>
+  <data name="Common_ConfirmDeleteTitle" xml:space="preserve"><value>Conferma eliminazione</value></data>
+  <data name="Common_ConfirmDeleteText" xml:space="preserve"><value>Vuoi eliminare &#171;{0}&#187;? L&#8217;operazione non pu&#242; essere annullata.</value></data>
+  <!-- Navigation -->
+  <data name="Nav_Main" xml:space="preserve"><value>Navigazione principale</value></data>
+  <data name="Nav_AllNotes" xml:space="preserve"><value>Tutti gli appunti</value></data>
+  <data name="Nav_Favorites" xml:space="preserve"><value>Preferiti</value></data>
+  <data name="Nav_Tags" xml:space="preserve"><value>Tag</value></data>
+  <data name="Nav_Archive" xml:space="preserve"><value>Archivio</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>Impostazioni</value></data>
+  <data name="Nav_CollapseMenu" xml:space="preserve"><value>Riduci menu</value></data>
+  <data name="Nav_ExpandMenu" xml:space="preserve"><value>Espandi menu</value></data>
+  <data name="Nav_Profile" xml:space="preserve"><value>Profilo</value></data>
+  <data name="Nav_Search" xml:space="preserve"><value>Cerca</value></data>
+  <data name="Nav_AllNotebooks" xml:space="preserve"><value>Tutti i blocchi note</value></data>
+  <!-- Notebooks (UI) -->
+  <data name="Notebooks_Subtitle" xml:space="preserve"><value>Raccogli i tuoi appunti per argomento.</value></data>
+  <data name="Notebooks_NewShort" xml:space="preserve"><value>Nuovo blocco</value></data>
+  <data name="Notebooks_EmptyTitle" xml:space="preserve"><value>Nessun blocco note</value></data>
+  <data name="Notebooks_EmptyText" xml:space="preserve"><value>Crea il primo blocco per iniziare a organizzare le tue note.</value></data>
+  <data name="Notebooks_NoteCount" xml:space="preserve"><value>{0} note</value></data>
+  <data name="Notebooks_DialogTitle" xml:space="preserve"><value>Nuovo blocco note</value></data>
+  <data name="Notebooks_NameLabel" xml:space="preserve"><value>Titolo</value></data>
+  <data name="Notebooks_NameExample" xml:space="preserve"><value>Es. Lavoro, Universit&#224;, Idee</value></data>
+  <data name="Notebooks_DescriptionLabel" xml:space="preserve"><value>Descrizione</value></data>
+  <data name="Notebooks_DescriptionHint" xml:space="preserve"><value>Descrizione facoltativa</value></data>
+  <data name="Notebooks_PanelTitle" xml:space="preserve"><value>Blocchi note</value></data>
+  <data name="Notebooks_PanelEmpty" xml:space="preserve"><value>Nessun blocco note</value></data>
+  <!-- Notes (UI) -->
+  <data name="Notes_NewShort" xml:space="preserve"><value>Nuova nota</value></data>
+  <data name="Notes_Count" xml:space="preserve"><value>{0} note</value></data>
+  <data name="Notes_EmptyTitle" xml:space="preserve"><value>Nessuna nota</value></data>
+  <data name="Notes_EmptyText" xml:space="preserve"><value>Scrivi il primo appunto in questo blocco.</value></data>
+  <data name="Notes_CreatedOn" xml:space="preserve"><value>Creato il {0}</value></data>
+  <data name="Notes_PinShort" xml:space="preserve"><value>Fissa</value></data>
+  <data name="Notes_UnpinShort" xml:space="preserve"><value>Sblocca</value></data>
+  <data name="Notes_DialogTitle" xml:space="preserve"><value>Nuova nota</value></data>
+  <data name="Notes_TitleLabel" xml:space="preserve"><value>Titolo</value></data>
+  <data name="Notes_TitleHint" xml:space="preserve"><value>Titolo della nota</value></data>
+  <data name="Notes_ContentLabel" xml:space="preserve"><value>Contenuto</value></data>
+  <data name="Notes_ContentHint" xml:space="preserve"><value>Scrivi il tuo appunto...</value></data>
+  <data name="Notes_TagsHint" xml:space="preserve"><value>Tag separati da virgola</value></data>
+  <data name="Notes_Default" xml:space="preserve"><value>Note</value></data>
+  <!-- Library (UI) -->
+  <data name="Library_Default" xml:space="preserve"><value>Libreria</value></data>
+  <data name="Library_FavoritesText" xml:space="preserve"><value>Le note che hai fissato per ritrovarle velocemente.</value></data>
+  <data name="Library_TagsText" xml:space="preserve"><value>Organizza e filtra gli appunti per argomento.</value></data>
+  <data name="Library_ArchiveText" xml:space="preserve"><value>Le note che hai messo da parte.</value></data>
+  <data name="Library_NoTagsTitle" xml:space="preserve"><value>Nessun tag</value></data>
+  <data name="Library_NoTagsText" xml:space="preserve"><value>Aggiungi tag alle note per trovarle rapidamente.</value></data>
+  <data name="Library_NoResultsTitle" xml:space="preserve"><value>Nessun risultato</value></data>
+  <data name="Library_NoResultsText" xml:space="preserve"><value>In questa sezione non ci sono ancora note.</value></data>
+  <data name="Library_OpenNotebook" xml:space="preserve"><value>Apri blocco</value></data>
+</root>

@@ -1,0 +1,90 @@
+@namespace SharedUI.Components
+
+@* Stepper Component - Multi-step progress indicator *@
+
+<div class="stepper-container @(IsVertical ? "is-vertical" : "")">
+    @for (int i = 0; i < Steps.Count; i++)
+    {
+        var step = Steps[i];
+        var isCompleted = i < CurrentStepIndex;
+        var isActive = i == CurrentStepIndex;
+        var isNext = i > CurrentStepIndex;
+
+        <div class="stepper-item @(isActive ? "is-active" : "") @(isCompleted ? "is-completed" : "") @(isNext ? "is-next" : "")"
+             @onclick="() => SelectStep(i)">
+            <div class="stepper-indicator @GetStepStatusClass(step.Status)">
+                @if (isCompleted)
+                {
+                    <span class="stepper-checkmark">&#10003;</span>
+                }
+                else if (step.Status == StepStatus.Error)
+                {
+                    <span class="stepper-error">!</span>
+                }
+                else
+                {
+                    <span class="stepper-number">@(i + 1)</span>
+                }
+            </div>
+
+            @if (!IsVertical && i < Steps.Count - 1)
+            {
+                <div class="stepper-connector @(isCompleted ? "is-completed" : "")"></div>
+            }
+
+            <div class="stepper-content">
+                <div class="stepper-label">@step.Label</div>
+                @if (!string.IsNullOrEmpty(step.Description))
+                {
+                    <div class="stepper-description">@step.Description</div>
+                }
+            </div>
+        </div>
+
+        @if (IsVertical && i < Steps.Count - 1)
+        {
+            <div class="stepper-divider @(isCompleted ? "is-completed" : "")"></div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter]
+    public List<StepperStep> Steps { get; set; } = new();
+
+    [Parameter]
+    public int CurrentStepIndex { get; set; } = 0;
+
+    [Parameter]
+    public EventCallback<int> CurrentStepIndexChanged { get; set; }
+
+    [Parameter]
+    public bool IsVertical { get; set; } = false;
+
+    [Parameter]
+    public bool IsEditable { get; set; } = false;
+
+    private async Task SelectStep(int index)
+    {
+        if (IsEditable && index != CurrentStepIndex)
+        {
+            var step = Steps[index];
+            if (!step.IsDisabled && step.Status != StepStatus.Error)
+            {
+                CurrentStepIndex = index;
+                await CurrentStepIndexChanged.InvokeAsync(index);
+            }
+        }
+    }
+
+    private string GetStepStatusClass(StepStatus status) => status switch
+    {
+        StepStatus.Pending => "step-pending",
+        StepStatus.Active => "step-active",
+        StepStatus.Completed => "step-completed",
+        StepStatus.Error => "step-error",
+        _ => "step-pending"
+    };
+}
+
+

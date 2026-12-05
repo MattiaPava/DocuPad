@@ -1,0 +1,100 @@
+@namespace SharedUI.Components
+
+@* Menu Component - Dropdown menu with keyboard support *@
+
+<div class="menu-container @CustomClass" @onkeydown="HandleKeyDown">
+    <button class="menu-trigger" 
+            @onclick="ToggleMenu"
+            aria-expanded="@IsOpen"
+            aria-haspopup="true">
+        @if (!string.IsNullOrEmpty(TriggerIcon))
+        {
+            <span class="menu-trigger-icon">@TriggerIcon</span>
+        }
+        @if (!string.IsNullOrEmpty(TriggerText))
+        {
+            <span class="menu-trigger-text">@TriggerText</span>
+        }
+        @if (ShowChevron)
+        {
+            <span class="menu-chevron">&#8250;</span>
+        }
+    </button>
+
+    @if (IsOpen)
+    {
+        <div class="menu-backdrop" @onclick="CloseMenu"></div>
+        <div class="menu-dropdown">
+            @foreach (var item in Items)
+            {
+                @if (item.Label == "-") // Divider
+                {
+                    <div class="menu-divider"></div>
+                }
+                else
+                {
+                    <button class="menu-item @(item.IsDisabled ? "is-disabled" : "")"
+                            @onclick="() => SelectItem(item)"
+                            disabled="@item.IsDisabled">
+                        @if (!string.IsNullOrEmpty(item.Icon))
+                        {
+                            <span class="menu-item-icon">@item.Icon</span>
+                        }
+                        <span class="menu-item-label">@item.Label</span>
+                    </button>
+                }
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? TriggerText { get; set; } = "Menu";
+
+    [Parameter]
+    public string? TriggerIcon { get; set; }
+
+    [Parameter]
+    public bool ShowChevron { get; set; } = true;
+
+    [Parameter]
+    public List<DropdownItem> Items { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<DropdownItem> OnItemSelected { get; set; }
+
+    [Parameter]
+    public string? CustomClass { get; set; }
+
+    private bool IsOpen { get; set; }
+
+    private async Task ToggleMenu()
+    {
+        IsOpen = !IsOpen;
+    }
+
+    private async Task CloseMenu()
+    {
+        IsOpen = false;
+    }
+
+    private async Task SelectItem(DropdownItem item)
+    {
+        if (!item.IsDisabled)
+        {
+            await OnItemSelected.InvokeAsync(item);
+            IsOpen = false;
+        }
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            IsOpen = false;
+        }
+    }
+}
+
+

@@ -1,0 +1,115 @@
+﻿.input-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.input-label {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #333333;
+    display: block;
+}
+
+.input-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border: 1px solid #e6e2dc;
+    border-radius: 0.5rem;
+    background-color: #fffdfa;
+    transition: all 0.2s ease;
+}
+
+.input-container:hover {
+    border-color: #d6cfc4;
+}
+
+.input-wrapper.is-focused .input-container {
+    border-color: #F5B731;
+    box-shadow: 0 0 0 3px rgba(245, 183, 49, 0.25);
+}
+
+.input-wrapper.has-error .input-container {
+    border-color: #dc3545;
+}
+
+.input-wrapper.has-error.is-focused .input-container {
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+}
+
+.shared-input {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: none;
+    outline: none;
+    background-color: transparent;
+    font-size: 1rem;
+    color: #000000;
+}
+
+.shared-input::placeholder {
+    color: #999999;
+}
+
+.shared-input:disabled {
+    background-color: #f5f5f5;
+    color: #999999;
+    cursor: not-allowed;
+}
+
+.input-leading-icon,
+.input-trailing-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.75rem;
+    font-size: 1.1rem;
+    color: #666666;
+}
+
+.input-clear-btn {
+    background-color: transparent;
+    border: none;
+    font-size: 1.5rem;
+    color: #999999;
+    cursor: pointer;
+    padding: 0 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+}
+
+.input-clear-btn:hover {
+    color: #333333;
+}
+
+.input-helper-text {
+    font-size: 0.85rem;
+    color: #666666;
+}
+
+.input-helper-text.error {
+    color: #dc3545;
+}
+
+.input-counter {
+    font-size: 0.85rem;
+    color: #999999;
+    text-align: right;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .shared-input {
+        padding: 0.6rem 0.8rem;
+        font-size: 1rem;
+    }
+
+    .input-leading-icon,
+    .input-trailing-icon {
+        padding: 0 0.5rem;
+    }
+}

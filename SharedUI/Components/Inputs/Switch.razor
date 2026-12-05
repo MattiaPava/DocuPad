@@ -1,0 +1,62 @@
+@namespace SharedUI.Components
+
+@* Switch Component - Toggle switch *@
+
+<div class="switch-wrapper">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="switch-label">@Label</label>
+    }
+
+    <div class="switch-container @(IsChecked ? "is-checked" : "")"
+         @onclick="ToggleSwitch">
+        <input type="checkbox"
+               class="switch-input"
+               checked="@IsChecked"
+               @onchange="HandleChange"
+               disabled="@IsDisabled" />
+        <div class="switch-track">
+            <div class="switch-thumb"></div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(HelperText))
+    {
+        <span class="switch-helper-text">@HelperText</span>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public bool IsChecked { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsCheckedChanged { get; set; }
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string? HelperText { get; set; }
+
+    [Parameter]
+    public bool IsDisabled { get; set; }
+
+    private async Task HandleChange(ChangeEventArgs e)
+    {
+        bool newValue = (bool)(e.Value ?? false);
+        IsChecked = newValue;
+        await IsCheckedChanged.InvokeAsync(newValue);
+    }
+
+    private async Task ToggleSwitch()
+    {
+        if (!IsDisabled)
+        {
+            IsChecked = !IsChecked;
+            await IsCheckedChanged.InvokeAsync(IsChecked);
+        }
+    }
+}
+
+

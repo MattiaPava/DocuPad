@@ -1,0 +1,129 @@
+﻿.dropdown-btn-container {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background-color: #F5B731;
+    color: #ffffff;
+    border: 1px solid #F5B731;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.dropdown-btn:hover {
+    background-color: #E0A21B;
+    border-color: #E0A21B;
+}
+
+.dropdown-btn.is-open {
+    border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.dropdown-arrow {
+    display: inline-block;
+    font-size: 0.75rem;
+    transition: transform 0.2s ease;
+}
+
+.dropdown-btn.is-open .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.dropdown-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2em;
+}
+
+.dropdown-menu {
+    position: absolute;
+    min-width: 100%;
+    background-color: #ffffff;
+    border: 1px solid #d6d6d6;
+    border-radius: 0 0 0.5rem 0.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+    animation: slideDown 0.2s ease-out;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dropdown-menu.bottom {
+    top: 100%;
+    left: 0;
+}
+
+.dropdown-menu.top {
+    bottom: 100%;
+    left: 0;
+    border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.dropdown-menu.left {
+    right: 100%;
+    top: 0;
+    border-radius: 0.5rem 0 0 0.5rem;
+}
+
+.dropdown-menu.right {
+    left: 100%;
+    top: 0;
+    border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background-color: transparent;
+    color: #444444;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    font-size: 1rem;
+}
+
+.dropdown-item:hover:not(.is-disabled) {
+    background-color: #f5f5f5;
+}
+
+.dropdown-item.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.item-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1em;
+}
+
+.item-label {
+    flex: 1;
+}

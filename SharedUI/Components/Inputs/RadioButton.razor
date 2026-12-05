@@ -1,0 +1,61 @@
+@namespace SharedUI.Components
+
+@* RadioButton Component *@
+
+<div class="radio-wrapper">
+    <div class="radio-container @(IsSelected ? "is-selected" : "")"
+         @onclick="SelectRadio">
+        <input type="radio"
+               class="radio-input"
+               checked="@IsSelected"
+               @onchange="HandleChange"
+               disabled="@IsDisabled"
+               name="@GroupName" />
+        <div class="radio-circle">
+            @if (IsSelected)
+            {
+                <div class="radio-dot"></div>
+            }
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="radio-label" @onclick="SelectRadio">@Label</label>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public bool IsSelected { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsSelectedChanged { get; set; }
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string? GroupName { get; set; }
+
+    [Parameter]
+    public bool IsDisabled { get; set; }
+
+    private async Task HandleChange(ChangeEventArgs e)
+    {
+        bool newValue = (bool)(e.Value ?? false);
+        IsSelected = newValue;
+        await IsSelectedChanged.InvokeAsync(newValue);
+    }
+
+    private async Task SelectRadio()
+    {
+        if (!IsDisabled && !IsSelected)
+        {
+            IsSelected = true;
+            await IsSelectedChanged.InvokeAsync(true);
+        }
+    }
+}
+
+

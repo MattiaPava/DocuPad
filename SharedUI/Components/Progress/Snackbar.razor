@@ -1,0 +1,77 @@
+@namespace SharedUI.Components
+
+@* Snackbar Component - Toast-like notification *@
+
+<div class="snackbar @SnackbarClass @(IsVisible ? "is-visible" : "")"
+     role="status">
+    <div class="snackbar-content">
+        @if (!string.IsNullOrEmpty(Icon))
+        {
+            <span class="snackbar-icon">@Icon</span>
+        }
+        <span class="snackbar-message">@Message</span>
+        @if (ShowAction && !string.IsNullOrEmpty(ActionText))
+        {
+            <button class="snackbar-action" @onclick="HandleAction">@ActionText</button>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string Message { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Icon { get; set; }
+
+    [Parameter]
+    public string? ActionText { get; set; }
+
+    [Parameter]
+    public bool ShowAction { get; set; }
+
+    [Parameter]
+    public SnackbarType Type { get; set; } = SnackbarType.Info;
+
+    [Parameter]
+    public int Duration { get; set; } = 3000; // milliseconds
+
+    [Parameter]
+    public bool IsVisible { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsVisibleChanged { get; set; }
+
+    [Parameter]
+    public EventCallback OnActionClicked { get; set; }
+
+    public string SnackbarClass => Type.ToString().ToLower();
+
+    public async Task Show()
+    {
+        IsVisible = true;
+        await IsVisibleChanged.InvokeAsync(true);
+
+        if (Duration > 0)
+        {
+            await Task.Delay(Duration);
+            await Hide();
+        }
+    }
+
+    public async Task Hide()
+    {
+        IsVisible = false;
+        await IsVisibleChanged.InvokeAsync(false);
+    }
+
+    private async Task HandleAction()
+    {
+        await OnActionClicked.InvokeAsync();
+        await Hide();
+    }
+}
+
+
+
+

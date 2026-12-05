@@ -1,0 +1,83 @@
+@namespace SharedUI.Components
+
+@* TextArea Component - Multi-line text input *@
+
+<div class="textarea-wrapper @(HasError ? "has-error" : "") @(IsFocused ? "is-focused" : "")">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label for="@TextAreaId" class="textarea-label">@Label</label>
+    }
+
+    <div class="textarea-container">
+        <textarea class="shared-textarea"
+                  id="@TextAreaId"
+                  placeholder="@Placeholder"
+                  value="@Value"
+                  @oninput="HandleInput"
+                  @onfocus="HandleFocus"
+                  @onblur="HandleBlur"
+                  disabled="@IsDisabled"
+                  rows="@Rows"
+                  maxlength="@(MaxLength > 0 ? MaxLength : null)"></textarea>
+    </div>
+
+    @if (!string.IsNullOrEmpty(HelperText))
+    {
+        <span class="textarea-helper-text @(HasError ? "error" : "")">@HelperText</span>
+    }
+
+    @if (MaxLength > 0)
+    {
+        <span class="textarea-counter">@((Value?.Length ?? 0)) / @MaxLength</span>
+    }
+</div>
+
+@code {
+    private readonly string TextAreaId = $"textarea-{Guid.NewGuid()}";
+    private bool IsFocused { get; set; }
+
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string? Placeholder { get; set; }
+
+    [Parameter]
+    public string? HelperText { get; set; }
+
+    [Parameter]
+    public int Rows { get; set; } = 4;
+
+    [Parameter]
+    public bool IsDisabled { get; set; }
+
+    [Parameter]
+    public bool HasError { get; set; }
+
+    [Parameter]
+    public int MaxLength { get; set; }
+
+    private void HandleFocus()
+    {
+        IsFocused = true;
+    }
+
+    private void HandleBlur()
+    {
+        IsFocused = false;
+    }
+
+    private async Task HandleInput(ChangeEventArgs args)
+    {
+        Value = args.Value?.ToString() ?? string.Empty;
+        await ValueChanged.InvokeAsync(Value);
+    }
+}
+
+

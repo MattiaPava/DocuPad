@@ -1,0 +1,38 @@
+@namespace SharedUI.Components
+
+@* Page Layout Component - Responsive layout with AppBar and content *@
+
+<div class="page-layout @LayoutType.ToString().ToLower()">
+    <div class="page-header">
+        @HeaderContent
+    </div>
+
+    <main class="page-main">
+        @ChildContent
+    </main>
+
+    @if (FooterContent != null)
+    {
+        <footer class="page-footer">
+            @FooterContent
+        </footer>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public LayoutType LayoutType { get; set; } = LayoutType.Default;
+
+    [Parameter]
+    public RenderFragment? HeaderContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? FooterContent { get; set; }
+}
+
+
+
+

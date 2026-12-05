@@ -1,0 +1,54 @@
+@namespace SharedUI.Components
+
+@* Alert Dialog - Simple notification dialog *@
+
+<BaseDialog Title="@Title" 
+            IsVisible="@IsVisible" 
+            IsVisibleChanged="@IsVisibleChanged"
+            PositiveButtonText="@OkButtonText"
+            OnPositiveButtonClicked="@OnOkClicked"
+            ShowCloseButton="@ShowCloseButton"
+            Size="@Size"
+            DismissibleOnBackdropClick="@DismissibleOnBackdropClick">
+    <div class="alert-dialog-content">
+        @if (!string.IsNullOrEmpty(Message))
+        {
+            <p>@Message</p>
+        }
+        @ChildContent
+    </div>
+</BaseDialog>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = "Avviso";
+
+    [Parameter]
+    public string? Message { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public string OkButtonText { get; set; } = "Ok";
+
+    [Parameter]
+    public EventCallback OnOkClicked { get; set; }
+
+    [Parameter]
+    public bool IsVisible { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsVisibleChanged { get; set; }
+
+    [Parameter]
+    public bool ShowCloseButton { get; set; } = true;
+
+    [Parameter]
+    public DialogSize Size { get; set; } = DialogSize.Small;
+
+    [Parameter]
+    public bool DismissibleOnBackdropClick { get; set; } = false;
+}
+
+

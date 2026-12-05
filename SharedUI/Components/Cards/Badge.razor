@@ -1,0 +1,30 @@
+@namespace SharedUI.Components
+
+@* Badge Component - Display labels/badges *@
+
+<span class="badge @BadgeClass @SizeClass">
+    @if (!string.IsNullOrEmpty(Icon))
+    {
+        <span class="badge-icon">@Icon</span>
+    }
+    <span class="badge-text">@Text</span>
+</span>
+
+@code {
+    [Parameter]
+    public string Text { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Icon { get; set; }
+
+    [Parameter]
+    public BadgeVariant Variant { get; set; } = BadgeVariant.Primary;
+
+    [Parameter]
+    public BadgeSize Size { get; set; } = BadgeSize.Medium;
+
+    public string BadgeClass => Variant.ToString().ToLower();
+    public string SizeClass => Size.ToString().ToLower();
+}
+
+

@@ -1,0 +1,93 @@
+﻿.radio-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    user-select: none;
+}
+
+.radio-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.radio-input {
+    display: none;
+}
+
+.radio-circle {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #d6d6d6;
+    border-radius: 50%;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.radio-container:hover:not(:has(.radio-input:disabled)) .radio-circle {
+    border-color: #F5B731;
+}
+
+.radio-container.is-selected .radio-circle {
+    border-color: #F5B731;
+}
+
+.radio-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #F5B731;
+    animation: radioCheck 0.2s ease;
+}
+
+@keyframes radioCheck {
+    from {
+        transform: scale(0);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+
+.radio-label {
+    font-size: 0.95rem;
+    color: #333333;
+    cursor: pointer;
+}
+
+.radio-container:has(.radio-input:disabled) {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.radio-container:has(.radio-input:disabled) .radio-label {
+    cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .radio-wrapper {
+        gap: 0.6rem;
+    }
+
+    .radio-circle {
+        width: 18px;
+        height: 18px;
+    }
+
+    .radio-dot {
+        width: 9px;
+        height: 9px;
+    }
+
+    .radio-label {
+        font-size: 0.9rem;
+    }
+}

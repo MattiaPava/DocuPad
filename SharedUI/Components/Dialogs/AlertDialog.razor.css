@@ -1,0 +1,14 @@
+.alert-dialog-content {
+    text-align: center;
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.alert-dialog-content p {
+    margin: 0;
+    color: #444444;
+    font-size: 1rem;
+    line-height: 1.6;
+}

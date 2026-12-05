@@ -1,0 +1,62 @@
+@namespace SharedUI.Components
+
+@* Progress Component - Linear and circular progress *@
+
+@if (ProgressType == ProgressType.Linear)
+{
+    <div class="progress-container">
+        @if (!string.IsNullOrEmpty(Label))
+        {
+            <div class="progress-header">
+                <label class="progress-label">@Label</label>
+                @if (ShowPercentage)
+                {
+                    <span class="progress-percentage">@ProgressValue%</span>
+                }
+            </div>
+        }
+        <div class="progress-bar-container">
+            <div class="progress-bar" style="width: @ProgressValue%;">
+                @if (ShowLabel)
+                {
+                    <span class="progress-bar-label">@ProgressValue%</span>
+                }
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="circular-progress" style="--progress: @(ProgressValue / 100.0)">
+        <svg class="circular-progress-svg" viewBox="0 0 100 100">
+            <circle class="progress-background" cx="50" cy="50" r="45"></circle>
+            <circle class="progress-circle" cx="50" cy="50" r="45"></circle>
+        </svg>
+        @if (ShowLabel)
+        {
+            <div class="circular-progress-label">@ProgressValue%</div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int ProgressValue { get; set; } = 0;
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public bool ShowPercentage { get; set; } = true;
+
+    [Parameter]
+    public bool ShowLabel { get; set; } = false;
+
+    [Parameter]
+    public ProgressType ProgressType { get; set; } = ProgressType.Linear;
+
+    [Parameter]
+    public string? Color { get; set; } = "primary";
+}
+
+

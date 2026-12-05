@@ -1,0 +1,51 @@
+.divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+.divider:not(.is-vertical) {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, currentColor, transparent);
+}
+
+.divider.is-vertical {
+    flex-direction: column;
+    height: 100%;
+    width: 1px;
+    margin: 0 1rem;
+}
+
+.divider-label {
+    white-space: nowrap;
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+}
+
+/* Color variants */
+.divider.primary {
+    color: var(--color-primary);
+}
+
+.divider.secondary {
+    color: var(--color-secondary);
+}
+
+.divider.success {
+    color: var(--color-success);
+}
+
+.divider.warning {
+    color: var(--color-warning);
+}
+
+.divider.danger {
+    color: var(--color-danger);
+}
+
+.divider.info {
+    color: var(--color-info);
+}

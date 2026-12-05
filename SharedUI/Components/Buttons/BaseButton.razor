@@ -1,0 +1,69 @@
+@namespace SharedUI.Components
+
+@* Base Button Component *@
+
+<button class="shared-btn @ButtonClassModifier @(IsLoading ? "is-loading" : "") @(IsDisabled ? "is-disabled" : "")"
+        @onclick="HandleClick"
+        disabled="@(IsDisabled || IsLoading)"
+        type="@ButtonType">
+    @if (IsLoading)
+    {
+        <span class="btn-spinner"></span>
+    }
+    else if (!string.IsNullOrEmpty(Icon))
+    {
+        <span class="btn-icon">@Icon</span>
+    }
+    @if (!string.IsNullOrEmpty(Text))
+    {
+        <span class="btn-text">@Text</span>
+    }
+    @ChildContent
+</button>
+
+@code {
+    [Parameter]
+    public string? Text { get; set; }
+
+    [Parameter]
+    public string? Icon { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    [Parameter]
+    public ButtonVariant Variant { get; set; } = ButtonVariant.Filled;
+
+    [Parameter]
+    public ButtonSize Size { get; set; } = ButtonSize.Medium;
+
+    [Parameter]
+    public string? Color { get; set; } = "primary";
+
+    [Parameter]
+    public bool IsDisabled { get; set; }
+
+    [Parameter]
+    public bool IsLoading { get; set; }
+
+    [Parameter]
+    public string ButtonType { get; set; } = "button";
+
+    [Parameter]
+    public string? CustomClass { get; set; }
+
+    public string ButtonClassModifier => $"{Variant.ToString().ToLower()} {Size.ToString().ToLower()} {Color} {CustomClass}".Trim();
+
+    private async Task HandleClick()
+    {
+        if (!IsDisabled && !IsLoading)
+        {
+            await OnClick.InvokeAsync();
+        }
+    }
+}
+
+

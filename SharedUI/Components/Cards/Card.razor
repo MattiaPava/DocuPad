@@ -1,0 +1,45 @@
+@namespace SharedUI.Components
+
+@* Card Component - Reusable container *@
+
+<div class="card @CardClass">
+    <div class="card-header">
+        @if (!string.IsNullOrEmpty(Title))
+        {
+            <h2 class="card-title">@Title</h2>
+        }
+        @HeaderContent
+    </div>
+
+    <div class="card-content">
+        @ChildContent
+    </div>
+
+    @if (FooterContent != null)
+    {
+        <div class="card-footer">
+            @FooterContent
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? HeaderContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? FooterContent { get; set; }
+
+    [Parameter]
+    public CardVariant Variant { get; set; } = CardVariant.Elevated;
+
+    public string CardClass => Variant.ToString().ToLower();
+}
+
+

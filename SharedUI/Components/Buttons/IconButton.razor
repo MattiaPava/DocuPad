@@ -1,0 +1,41 @@
+@namespace SharedUI.Components
+
+@* Icon Button Component *@
+
+<button class="icon-btn @(IsDisabled ? "is-disabled" : "")"
+        @onclick="HandleClick"
+        disabled="@IsDisabled"
+        title="@Tooltip"
+        type="button">
+    <span class="icon-content">@Icon</span>
+</button>
+
+@code {
+    [Parameter]
+    public string Icon { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Tooltip { get; set; }
+
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    [Parameter]
+    public bool IsDisabled { get; set; }
+
+    [Parameter]
+    public string? Color { get; set; } = "primary";
+
+    [Parameter]
+    public IconButtonSize Size { get; set; } = IconButtonSize.Medium;
+
+    private async Task HandleClick()
+    {
+        if (!IsDisabled)
+        {
+            await OnClick.InvokeAsync();
+        }
+    }
+}
+
+

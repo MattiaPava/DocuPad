@@ -1,0 +1,117 @@
+@namespace SharedUI.Components
+
+@* Base Dialog Component - Cross-platform Dialog *@
+<div class="dialog-overlay" @onclick="HandleBackdropClick" style="display: @(IsVisible ? "flex" : "none")">
+    <div class="dialog-container @DialogSizeClass" @onclick:stopPropagation="true">
+        <div class="dialog-header">
+            <h2 class="dialog-title">@Title</h2>
+            @if (ShowCloseButton)
+            {
+                <button class="dialog-close" @onclick="Close">
+                    <span>×</span>
+                </button>
+            }
+        </div>
+
+        <div class="dialog-content">
+            @ChildContent
+        </div>
+
+        @if (ShowActions)
+        {
+            <div class="dialog-actions">
+                @if (!string.IsNullOrEmpty(NegativeButtonText))
+                {
+                    <button class="btn btn-secondary" @onclick="OnNegativeAction">
+                        @NegativeButtonText
+                    </button>
+                }
+                @if (!string.IsNullOrEmpty(PositiveButtonText))
+                {
+                    <button class="btn btn-primary" @onclick="OnPositiveAction">
+                        @PositiveButtonText
+                    </button>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public string? PositiveButtonText { get; set; }
+
+    [Parameter]
+    public string? NegativeButtonText { get; set; }
+
+    [Parameter]
+    public EventCallback OnPositiveButtonClicked { get; set; }
+
+    [Parameter]
+    public EventCallback OnNegativeButtonClicked { get; set; }
+
+    [Parameter]
+    public bool IsVisible { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsVisibleChanged { get; set; }
+
+    [Parameter]
+    public bool ShowCloseButton { get; set; } = true;
+
+    [Parameter]
+    public bool ShowActions { get; set; } = true;
+
+    [Parameter]
+    public bool DismissibleOnBackdropClick { get; set; } = true;
+
+    [Parameter]
+    public DialogSize Size { get; set; } = DialogSize.Medium;
+
+    public string DialogSizeClass => Size switch
+    {
+        DialogSize.Small => "dialog-small",
+        DialogSize.Medium => "dialog-medium",
+        DialogSize.Large => "dialog-large",
+        DialogSize.FullScreen => "dialog-fullscreen",
+        _ => "dialog-medium"
+    };
+
+    public async Task Open()
+    {
+        IsVisible = true;
+        await IsVisibleChanged.InvokeAsync(true);
+    }
+
+    public async Task Close()
+    {
+        IsVisible = false;
+        await IsVisibleChanged.InvokeAsync(false);
+    }
+
+    private async Task HandleBackdropClick()
+    {
+        if (DismissibleOnBackdropClick)
+        {
+            await Close();
+        }
+    }
+
+    private async Task OnPositiveAction()
+    {
+        await OnPositiveButtonClicked.InvokeAsync();
+    }
+
+    private async Task OnNegativeAction()
+    {
+        await OnNegativeButtonClicked.InvokeAsync();
+        await Close();
+    }
+}
+

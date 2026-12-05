@@ -1,0 +1,95 @@
+.tabs-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.tabs-header {
+    display: flex;
+    border-bottom: 1px solid var(--color-border);
+    gap: 0.5rem;
+    padding: 0;
+    margin: 0;
+    overflow-x: auto;
+}
+
+.tab-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: none;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    position: relative;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+}
+
+.tab-button:hover:not(.is-disabled) {
+    color: var(--color-text-primary);
+    background: var(--color-background-hover);
+}
+
+.tab-button.is-active {
+    color: var(--color-primary);
+}
+
+.tab-button.is-active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--color-primary);
+}
+
+.tab-button.is-disabled {
+    color: var(--color-text-disabled);
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.tab-icon {
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+}
+
+.tab-label {
+    display: inline;
+}
+
+.tabs-content {
+    padding: 1rem;
+}
+
+.tab-pane {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.tab-pane.is-active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .tab-button {
+        padding: 0.75rem;
+        font-size: 0.875rem;
+    }
+}

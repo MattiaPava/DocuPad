@@ -1,0 +1,36 @@
+@namespace SharedUI.Components
+
+@* Spacer Component - Flexible spacing element *@
+
+<div class="spacer" style="@SpacerStyle"></div>
+
+@code {
+    [Parameter]
+    public string? Width { get; set; }
+
+    [Parameter]
+    public string? Height { get; set; }
+
+    [Parameter]
+    public bool Flexible { get; set; } = false;
+
+    public string SpacerStyle
+    {
+        get
+        {
+            var styles = new List<string>();
+
+            if (!string.IsNullOrEmpty(Width))
+                styles.Add($"width: {Width}");
+            else if (Flexible)
+                styles.Add("flex: 1");
+
+            if (!string.IsNullOrEmpty(Height))
+                styles.Add($"height: {Height}");
+
+            return string.Join("; ", styles);
+        }
+    }
+}
+
+

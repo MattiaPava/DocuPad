@@ -1,0 +1,204 @@
+@page "/notebooks"
+@using Features.Notes.Services
+@using Features.Notes.Managers
+@using Features.Notes.Models
+@using Microsoft.Maui.Controls
+@inject INoteService NoteService
+@inject NoteManager NoteManager
+
+<PageLayout Title="Blocconote" NavigationBar="SlideAppBar">
+    <ContentArea>
+        <div style="padding: 20px;">
+            <h2>I Miei Blocconote</h2>
+
+            <!-- Form per creare nuovo blocconote -->
+            <Card>
+                <div style="padding: 15px;">
+                    <h3>Crea Nuovo Blocconote</h3>
+
+                    <TextInput @bind-Value="@newNotebookName" 
+                               Placeholder="Nome blocconote..." />
+
+                    <TextInput @bind-Value="@newNotebookDescription" 
+                               Placeholder="Descrizione (opzionale)..." />
+
+                    <div style="margin-top: 10px; display: flex; gap: 10px;">
+                        <BaseButton OnClick="@CreateNotebook" 
+                                   Text="Crea Blocconote" 
+                                   Style="primary" />
+                        <BaseButton OnClick="@ResetForm" 
+                                   Text="Annulla" 
+                                   Style="secondary" />
+                    </div>
+                </div>
+            </Card>
+
+            <!-- Lista blocconote -->
+            <div style="margin-top: 30px;">
+                <h3>Blocconote Disponibili</h3>
+
+                @if (isLoading)
+                {
+                    <Spinner />
+                }
+                else if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <Snackbar Message="@errorMessage" Duration="5000" Severity="error" />
+                }
+                else if (notebooks != null && notebooks.Any())
+                {
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; margin-top: 15px;">
+                        @foreach (var notebook in notebooks)
+                        {
+                            <Card>
+                                <div style="padding: 15px;">
+                                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                                        <div style="width: 12px; height: 12px; border-radius: 50%; background-color: @(notebook.Color ?? "#2196F3"); margin-right: 10px;"></div>
+                                        <h4 style="margin: 0;">@notebook.Name</h4>
+                                    </div>
+
+                                    @if (!string.IsNullOrEmpty(notebook.Description))
+                                    {
+                                        <p style="color: #666; font-size: 0.9em; margin: 8px 0;">@notebook.Description</p>
+                                    }
+
+                                    <p style="color: #999; font-size: 0.85em; margin: 8px 0;">
+                                        @notebook.NoteCount note
+                                    </p>
+
+                                    <div style="display: flex; gap: 8px; margin-top: 12px;">
+                                        <BaseButton OnClick="@(() => EditNotebook(notebook.Id))" 
+                                                   Text="Modifica" 
+                                                   Style="small" />
+                                        <BaseButton OnClick="@(() => DeleteNotebook(notebook.Id))" 
+                                                   Text="Elimina" 
+                                                   Style="danger" />
+                                    </div>
+                                </div>
+                            </Card>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p style="color: #999; padding: 20px; text-align: center;">
+                        Nessun blocconote trovato. Creane uno per iniziare!
+                    </p>
+                }
+            </div>
+
+            <!-- Messaggio di successo -->
+            @if (!string.IsNullOrEmpty(successMessage))
+            {
+                <Snackbar Message="@successMessage" Duration="3000" Severity="success" />
+            }
+        </div>
+    </ContentArea>
+</PageLayout>
+
+@code {
+    private List<Notebook> notebooks = new();
+    private string newNotebookName = string.Empty;
+    private string newNotebookDescription = string.Empty;
+    private bool isLoading = false;
+    private string? errorMessage;
+    private string? successMessage;
+    private Guid currentUserId = Guid.NewGuid(); // In produzione, prenderlo dal context autenticazione
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadNotebooks();
+    }
+
+    private async Task LoadNotebooks()
+    {
+        try
+        {
+            isLoading = true;
+            errorMessage = null;
+
+            var notebooksList = await NoteService.GetNotebooksAsync(currentUserId);
+            notebooks = notebooksList.ToList();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Errore nel caricamento dei blocconote: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task CreateNotebook()
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(newNotebookName))
+            {
+                errorMessage = "Il nome del blocconote è obbligatorio";
+                return;
+            }
+
+            isLoading = true;
+            errorMessage = null;
+            successMessage = null;
+
+            var notebook = await NoteManager.CreateNotebookAsync(
+                currentUserId, 
+                currentUserId, 
+                newNotebookName.Trim(),
+                newNotebookDescription?.Trim()
+            );
+
+            successMessage = $"Blocconote '{notebook.Name}' creato con successo!";
+            ResetForm();
+            await LoadNotebooks();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Errore nella creazione del blocconote: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task EditNotebook(Guid notebookId)
+    {
+        // TODO: Implementare la logica di modifica
+        await Task.CompletedTask;
+    }
+
+    private async Task DeleteNotebook(Guid notebookId)
+    {
+        try
+        {
+            isLoading = true;
+            errorMessage = null;
+            successMessage = null;
+
+            await NoteService.DeleteNotebookAsync(notebookId, currentUserId);
+
+            successMessage = "Blocconote eliminato con successo!";
+            await LoadNotebooks();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Errore nell'eliminazione del blocconote: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ResetForm()
+    {
+        newNotebookName = string.Empty;
+        newNotebookDescription = string.Empty;
+        errorMessage = null;
+        successMessage = null;
+    }
+}

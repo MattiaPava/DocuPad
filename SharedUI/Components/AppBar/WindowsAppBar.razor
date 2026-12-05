@@ -1,0 +1,72 @@
+@namespace SharedUI.Components
+
+@* Windows AppBar Component - Optimized for Windows desktop *@
+
+<header class="windows-app-bar">
+    <div class="windows-app-bar-container">
+        <div class="windows-app-bar-left">
+            @if (ShowLeadingIcon)
+            {
+                <button class="windows-menu-button" @onclick="OnLeadingIconClicked" title="@LeadingIconTooltip">
+                    <span class="menu-icon">@LeadingIcon</span>
+                </button>
+            }
+            @if (!string.IsNullOrEmpty(Title))
+            {
+                <span class="windows-app-bar-title">@Title</span>
+            }
+            @LeadingContent
+        </div>
+
+        <div class="windows-app-bar-center">
+            @CenterContent
+        </div>
+
+        <div class="windows-app-bar-right">
+            @foreach (var action in TrailingActions)
+            {
+                <button class="windows-action-button @(action.IsDisabled ? "is-disabled" : "")"
+                        @onclick="@(async () => await OnTrailingActionClicked.InvokeAsync(action))"
+                        disabled="@action.IsDisabled"
+                        title="@action.Tooltip">
+                    <span class="action-icon">@action.Icon</span>
+                </button>
+            }
+            @TrailingContent
+        </div>
+    </div>
+</header>
+
+@code {
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public string? LeadingIcon { get; set; }
+
+    [Parameter]
+    public string? LeadingIconTooltip { get; set; }
+
+    [Parameter]
+    public bool ShowLeadingIcon { get; set; } = false;
+
+    [Parameter]
+    public EventCallback OnLeadingIconClicked { get; set; }
+
+    [Parameter]
+    public List<AppBarAction> TrailingActions { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<AppBarAction> OnTrailingActionClicked { get; set; }
+
+    [Parameter]
+    public RenderFragment? LeadingContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? CenterContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? TrailingContent { get; set; }
+}
+
+

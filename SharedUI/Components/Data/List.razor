@@ -1,0 +1,83 @@
+@namespace SharedUI.Components
+
+@* List Component - Flexible list with selection support *@
+
+<div class="list-container @CustomClass">
+    @if (!string.IsNullOrEmpty(Title))
+    {
+        <div class="list-title">@Title</div>
+    }
+
+    <div class="list-items @(IsSelectable ? "is-selectable" : "")">
+        @foreach (var item in Items)
+        {
+            <div class="list-item @(item.IsSelected ? "is-selected" : "") @(item.IsDisabled ? "is-disabled" : "")"
+                 @onclick="() => SelectItem(item)">
+                @if (IsSelectable)
+                {
+                    <input type="checkbox" 
+                           class="list-item-checkbox"
+                           checked="@item.IsSelected"
+                           disabled="@item.IsDisabled"
+                           @onchange="e => ToggleItem(item, (bool)e.Value!)" />
+                }
+
+                @if (!string.IsNullOrEmpty(item.Icon))
+                {
+                    <span class="list-item-icon">@item.Icon</span>
+                }
+
+                <div class="list-item-content">
+                    <span class="list-item-label">@item.Label</span>
+                </div>
+
+                @if (ShowTrailingIcon && !string.IsNullOrEmpty(TrailingIcon))
+                {
+                    <span class="list-item-trailing">@TrailingIcon</span>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public List<ListItem> Items { get; set; } = new();
+
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public bool IsSelectable { get; set; } = false;
+
+    [Parameter]
+    public bool ShowTrailingIcon { get; set; } = false;
+
+    [Parameter]
+    public string? TrailingIcon { get; set; } = "?";
+
+    [Parameter]
+    public EventCallback<ListItem> OnItemSelected { get; set; }
+
+    [Parameter]
+    public string? CustomClass { get; set; }
+
+    private async Task SelectItem(ListItem item)
+    {
+        if (!item.IsDisabled && !IsSelectable)
+        {
+            await OnItemSelected.InvokeAsync(item);
+        }
+    }
+
+    private async Task ToggleItem(ListItem item, bool isSelected)
+    {
+        if (!item.IsDisabled)
+        {
+            item.IsSelected = isSelected;
+            await OnItemSelected.InvokeAsync(item);
+        }
+    }
+}
+
+

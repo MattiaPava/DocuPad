@@ -1,0 +1,31 @@
+@namespace SharedUI.Components
+
+@* Divider Component - Visual separator *@
+
+<div class="divider @DividerClass @(IsVertical ? "is-vertical" : "")"
+     style="@DividerStyle">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <span class="divider-label">@Label</span>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public bool IsVertical { get; set; } = false;
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string? Color { get; set; } = "primary";
+
+    [Parameter]
+    public string? CustomClass { get; set; }
+
+    public string DividerClass => $"{Color} {CustomClass}".Trim();
+
+    public string DividerStyle => IsVertical ? "height: 100%; width: auto;" : "width: 100%; height: auto;";
+}
+
+

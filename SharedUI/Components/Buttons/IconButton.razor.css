@@ -1,0 +1,46 @@
+﻿.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 1.5rem;
+    color: #F5B731;
+}
+
+.icon-btn:hover:not(.is-disabled) {
+    background-color: rgba(245, 183, 49, 0.1);
+}
+
+.icon-btn:active:not(.is-disabled) {
+    background-color: rgba(245, 183, 49, 0.2);
+}
+
+.icon-btn.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.icon-btn.small {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.25rem;
+}
+
+.icon-btn.large {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.75rem;
+}
+
+.icon-content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}

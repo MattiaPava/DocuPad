@@ -1,0 +1,86 @@
+@namespace SharedUI.Components
+
+@* FlexBox Component - Flexible container for responsive layouts *@
+
+<div class="flexbox @FlexClass @CustomClass"
+     style="@FlexStyle">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public Direction Direction { get; set; } = Direction.Row;
+
+    [Parameter]
+    public Alignment JustifyContent { get; set; } = Alignment.Start;
+
+    [Parameter]
+    public Alignment AlignItems { get; set; } = Alignment.Start;
+
+    [Parameter]
+    public Alignment AlignContent { get; set; } = Alignment.Start;
+
+    [Parameter]
+    public string? Gap { get; set; } = "1rem";
+
+    [Parameter]
+    public bool Wrap { get; set; } = false;
+
+    [Parameter]
+    public string? Padding { get; set; }
+
+    [Parameter]
+    public string? Margin { get; set; }
+
+    [Parameter]
+    public string? CustomClass { get; set; }
+
+    public string FlexClass => $"flex-{Direction.ToString().ToLower()} {(Wrap ? "flex-wrap" : "")}".Trim();
+
+    public string FlexStyle
+    {
+        get
+        {
+            var styles = new List<string>();
+
+            styles.Add($"flex-direction: {GetDirection()}");
+            styles.Add($"justify-content: {GetAlignment(JustifyContent)}");
+            styles.Add($"align-items: {GetAlignment(AlignItems)}");
+            styles.Add($"align-content: {GetAlignment(AlignContent)}");
+
+            if (!string.IsNullOrEmpty(Gap))
+                styles.Add($"gap: {Gap}");
+
+            if (!string.IsNullOrEmpty(Padding))
+                styles.Add($"padding: {Padding}");
+
+            if (!string.IsNullOrEmpty(Margin))
+                styles.Add($"margin: {Margin}");
+
+            return string.Join("; ", styles);
+        }
+    }
+
+    private string GetDirection() => Direction switch
+    {
+        Direction.Row => "row",
+        Direction.Column => "column",
+        Direction.RowReverse => "row-reverse",
+        Direction.ColumnReverse => "column-reverse",
+        _ => "row"
+    };
+
+    private string GetAlignment(Alignment alignment) => alignment switch
+    {
+        Alignment.Start => "flex-start",
+        Alignment.Center => "center",
+        Alignment.End => "flex-end",
+        Alignment.Stretch => "stretch",
+        _ => "flex-start"
+    };
+}
+
+
